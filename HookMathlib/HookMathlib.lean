@@ -3,6 +3,8 @@ import HookMathlib.Algorithm
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
 import HookMathlib.Correctness
+import HookMathlib.Cubic
+import HookMathlib.DoubleExample
 import HookMathlib.Equality
 import HookMathlib.ExpansionJT
 import HookMathlib.FlowLower
