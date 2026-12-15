@@ -108,6 +108,15 @@ $$
   $d!\prod_i(q_i+1)$ lists. In the same file, `specht_lists` is the
   character expansion in induced modules $X_R$ and `list_orbit_count`
   gives the factor $n!N(R,S,T)$ in the triple character sum.
+  [`specht_list_equiv`](HookMathlib/HookMathlib/PositiveExpansion.lean)
+  moves all negative summands to the Specht side and proves an
+  isomorphism of the two resulting representations.
+* [`signed_array_natural`](HookMathlib/HookMathlib/NaturalArrays.lean)
+  takes $N$ to be the cardinality of arrays with values in $\mathbb N$.
+  The plane sums imply that every entry is at most $n$, so the finite
+  representation used to count the orbits keeps every admissible array.
+  The equivalence `naturalAssignment` and its sign theorem apply directly
+  to these natural-number arrays.
 * [`listAssignment`](HookMathlib/HookMathlib/ListAssignments.lean) pairs
   each admissible array and its three lists with a triple of permutations
   and an assignment satisfying the binary equations, for any positive
@@ -158,6 +167,14 @@ decompose the tensor products as direct sums over matrices or arrays.
 give the corresponding Hom dimensions and the Littlewood–Richardson
 multiplicity. `Young.restricted_equiv` gives the two-block restriction of
 a complex Specht module.
+
+[`Young.tensorHomEquiv`](HookMathlib/HookMathlib/InvariantTensors.lean)
+uses self-duality to identify the intertwining maps with invariant
+tensors. In the same file, `kronecker_invariants` and `list_invariants`
+give the dimensions for the Specht modules and for the signed Young
+modules respectively. The invariant space in a single summand of the
+array decomposition has dimension one for an admissible array and zero
+otherwise, by `cell_invariants`.
 
 For §§6–7, [`Young.permWedge_induced`](HookMathlib/HookMathlib/WedgePermutation.lean)
 identifies each exterior power of the permutation module with induction

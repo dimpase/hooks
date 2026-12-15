@@ -27,6 +27,7 @@ import HookMathlib.HookPolynomial
 import HookMathlib.HookTriangle
 import HookMathlib.Index
 import HookMathlib.Integral
+import HookMathlib.InvariantTensors
 import HookMathlib.ListAssignments
 import HookMathlib.ListFormula
 import HookMathlib.LossMiddle
@@ -38,10 +39,12 @@ import HookMathlib.MarginLists
 import HookMathlib.MatrixExample
 import HookMathlib.Maximum
 import HookMathlib.Multiplicity
+import HookMathlib.NaturalArrays
 import HookMathlib.Orthogonality
 import HookMathlib.OutputOptimal
 import HookMathlib.PaperExamples
 import HookMathlib.Partition
+import HookMathlib.PositiveExpansion
 import HookMathlib.Power
 import HookMathlib.QuasiBasic
 import HookMathlib.Rank

@@ -16,6 +16,9 @@ open HookLean
 #print Young.axis
 #print Young.rank
 #check Young.specht_product_sum
+#check Young.symmetric_self_dual
+#check Young.tensorHomEquiv
+#check Young.kronecker_invariants
 
 -- Young subgroups, intersection matrices and restriction
 #check Young.stableFrobenius_inductionProduct
@@ -36,9 +39,22 @@ open HookLean
 #print Young.arrayNumber
 #check Young.marginList_card
 #check Young.specht_lists
+#check Young.epsilon_cases
+#check Young.specht_list_equiv
 #check Young.list_orbit_count
+#check Young.signedYoung_invariants
+#check Young.cell_invariants
+#check Young.list_invariants
 #check Young.signed_array_lists
 #check Young.arraySum_lists
+#print Young.NaturalArray
+#check Young.entry_le_total
+#check Young.naturalEquiv
+#check Young.arrayNumber_natural
+#check Young.signed_array_natural
+#check Young.naturalAssignment
+#check Young.naturalAssignment_weight
+#check Young.Arrays.sign_card
 #check Young.listAssignment
 #check Young.listAssignment_weight
 #check Young.signed_fixed_permutations
@@ -211,6 +227,11 @@ open HookLean
 #check Sparse.single_eq_jacobi_trudi
 #check Sparse.large_examples
 
+#print axioms Young.specht_list_equiv
+#print axioms Young.kronecker_invariants
+#print axioms Young.cell_invariants
+#print axioms Young.signed_array_natural
+#print axioms Young.naturalAssignment_weight
 #print axioms Young.signed_array_lists
 #print axioms Young.listAssignment_weight
 #print axioms Young.kronecker_permutation_carry
