@@ -1,147 +1,232 @@
-# Hook constituents in Lean 4
+# Kronecker coefficients for partitions of bounded Durfee rank
 
-This is a partial formalisation of the Coleman–Pasechnik manuscript *Kronecker coefficients for partitions of bounded Durfee rank* and the separate argument about computing the classical character formula. The two most useful entry points are [Main.lean](HookMathlib/HookMathlib/Main.lean) for the general interpolation theorem and [S3.lean](HookMathlib/HookMathlib/S3.lean) for a complete calculation with actual representations.
+This repository contains the [manuscript](Hook_constituents/Hook_constituents.tex)
+by Nicholas Coleman and Dima Pasechnik, its [computational checks](Hook_constituents/README.md),
+and a Lean 4 formalisation. Start with the [index of theorem statements](HookMathlib/Inspect.lean).
 
-**Scope.** The conjugacy class formula and finite difference extraction are proved for symmetric groups of arbitrary degree. The binary carry calculation is proved for the signed system of equations. The identification of that system with the Specht tensor multiplicity for arbitrary partitions is open in this project. Consequently this archive does not certify the full main theorem of the paper.
+The proof of [Proposition 3.1](HookMathlib/HookMathlib/Correctness.lean)
+identifies the signed array sum with the dimension of a space of maps
+between **complex Specht modules**. The [binary algorithms of Theorem 1.1](HookMathlib/HookMathlib/BinaryAlgorithm.lean)
+compute that dimension and the full hook list. Correctness is unconditional.
+The resource bounds use an explicit model of indexed bit operations. The
+faster bound for one coefficient has a multiplication hypothesis.
 
-## Installation and verification
+## Build and audit
 
-The two sibling projects use Lean **4.36.0**. Keep their directories together. The Lean version is fixed by each `lean-toolchain` file, and the exact revisions of Mathlib and its dependencies are recorded in `HookMathlib/lake-manifest.json`. Mathlib is pinned to `v4.36.0` at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
+Keep `HookLean` and `HookMathlib` next to each other. The former uses only
+Lean and its standard library. The latter depends on the former, Mathlib
+and Tau Ceti. On Linux with Git, Bash and [Elan](https://github.com/leanprover/elan)
+installed, run these commands from the repository root.
 
-On Linux, check for `elan` with `elan --version`. If it is missing, install [Elan](https://github.com/leanprover/elan) for your user account. With Bash, Git, curl and unzip available, the following commands download the installer for inspection and then run it without setting a global default toolchain.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
-less elan-init.sh
-sh elan-init.sh -y --default-toolchain none
-export PATH="$HOME/.elan/bin:$PATH"
-```
-
-If Elan is already installed, start here in the directory containing the downloaded archive.
-
-```bash
-unzip Hook_constituents_Lean.zip
-cd Hook_constituents_Lean
-elan toolchain install leanprover/lean4:v4.36.0
+```sh
+elan toolchain install leanprover/lean4:v4.37.0-rc1
 bash verify.sh
 ```
 
-The toolchain step can be skipped when `elan toolchain list` already includes that release. Lake comes with Lean. The first full build needs network access to fetch the pinned Git dependencies and the compiled Mathlib modules. Allow several GB of free space. Keep the manifest to reproduce these versions.
+The first build downloads the pinned repositories and the Mathlib cache
+needed by the project, including imports through Tau Ceti. Allow several
+GB of disk space. Both packages use **Lean 4.37.0-rc1**, the toolchain of
+the pinned [Giambelli PR](https://github.com/TauCetiProject/TauCeti/pull/55484).
+The [Lake configuration](HookMathlib/lakefile.toml) and [manifest](HookMathlib/lake-manifest.json)
+fix [Tau Ceti at `969ab1633a`](https://github.com/TauCetiProject/TauCeti/tree/969ab1633a51254a4f92808abe758ba3d9f66d78)
+and [Mathlib at `9a422c5b43`](https://github.com/leanprover-community/mathlib4/tree/9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52).
 
-- `bash verify.sh --core` checks the executable algorithms, proofs and examples in `HookLean` using only Lean and its standard library. With the toolchain installed it can run offline.
-- `bash verify.sh` also checks `HookMathlib`, including the connection with representations. It asks for the cache of the Mathlib imports used here.
-- `bash verify.sh --offline` skips the cache request on subsequent builds with all dependencies present.
-
-To inspect proofs interactively, open the relevant package directory in an editor with Lean 4 support. To check a single file after the build, run the following from the extracted directory.
-
-```bash
-cd HookMathlib
-lake env lean HookMathlib/S3.lean
-```
-
-## A small computation
-
-From the extracted directory, run
-
-```bash
-cd HookLean
-lake env lean Demo.lean
-lake env lean --run Compute.lean 2,2 3,1 3,1
-```
-
-The last command prints `1` for \(g((2,2),(3,1),(3,1))\). Supply three partitions of the same positive integer as comma-separated, weakly decreasing lists of positive parts. The example calculator evaluates a Jacobi–Trudi determinant by Laplace expansion. Use small inputs. The carry functions are also executable mathematical specifications, with functional tables that may recompute entries.
-
-The first demo prints \(2,0,-1\) for the standard character of \(S_3\) on \(1^3,2\,1,3\). The list \([1,1,1]\) gives the multiplicities in its tensor square in increasing order of hook leg. The last pair \((30,135)\) counts sample calls and subtractions for one interpolation at \(n=6\).
-
-An **optional numerical test** in the same directory takes a few minutes with Python 3.9 or newer. It needs no third-party Python packages.
-
-```bash
-python3 check_rows.py
-```
-
-It compares every entry of the character tables computed by Lean for \(1\le n\le 10\) with an independent Murnaghan–Nakayama recursion on beta numbers, checking that each pair of partitions occurs exactly once. All 3,582 values agreed in the test run. This supplies evidence beyond the sizes handled by the formal example.
-
-## What Lean proves
-
-The main namespace is `HookLean`. Representation results live in `HookLean.Symmetric`, and the hook polynomial in `HookLean.Hooks`. Files below are named relative to the corresponding package's module directory.
-
-### 1. The classical formula and its bit sizes
-
-For finite-dimensional representations \(\rho,\sigma,\tau\) of \(S_n\) over a field of characteristic zero, the target is defined in [Multiplicity.lean](HookMathlib/HookMathlib/Multiplicity.lean) by
-
-\[
- m(\rho,\sigma,\tau)=\dim_K\operatorname{Hom}_{S_n}(\tau,\rho\otimes\sigma).
-\]
-
-This gives the Kronecker coefficient when the three representations are the corresponding Specht modules. The representation-theoretic definition is independent of the algorithm.
-
-- `Power`, `Integral` and `CharacterRow` prove integrality of character values, including `symmetric_integer`. The proof uses conjugacy of generators, averaging over cyclic subgroups and the integrality of a rational algebraic integer.
-- `Index`, `Partition` and `ClassSize` account for fixed points, identify the layers with Mathlib partitions and prove the class sizes. In `HookLean.Symmetric.class_formula` the integer class sum divided by \(n!\) equals \(m\).
-- `Orthogonality` and `CharacterRow` give \(|\chi(a)|^2\le z_a\). For irreducibles over an algebraically closed field of characteristic zero and \(n>0\), `class_sum_bits` gives at most \(4n\,b(n)\) magnitude bits in **every prefix** of the numerator, where \(b(n)=\lfloor\log_2 n\rfloor+1\).
-
-### 2. Obtaining all entries of a row from samples
-
-For cycle multiplicities \(a=(a_1,\ldots,a_n)\) let \(|a|_w=\sum_i i a_i\), \(D_n=\{a:|a|_w\le n\}\), and \(a!=\prod_i a_i!\). The evaluator is specified by the integer polynomial
-
-\[
- F_\rho(x)=\sum_{g\in S_n}\chi^\rho(g)\prod_i (i x_i)^{a_i(g)}
-          =\sum_{|a|_w=n}\frac{n!}{a!}\chi^\rho(a)x^a .
-\]
-
-[Extraction.lean](HookLean/HookLean/Extraction.lean) proves the weighted monomial identity. A monomial surviving the mixed difference must dominate the difference index coordinatewise. At equal weight this forces equality. [Frobenius.lean](HookMathlib/HookMathlib/Frobenius.lean) proves
-
-\[
- \Delta^a F_\rho(0)=n!\chi^\rho(a)\qquad (|a|_w=n)
-\]
-
-as `recover_trace`. The theorem `frobenius_multiplicity` gives the Hom dimension using the three defining group sums. The more useful `recover_multiplicity` permits any three evaluators that agree with those sums **only on the finite grid**.
-
-| Result | Where to look |
+| Command from the repository root | What it checks |
 |---|---|
-| \(\#D_n=\sum_{m=0}^n p(m)\le(n+1)p(n)\), with \(p(m)=\#\mathrm{Partition}(m)\) | `Grid`, `Partition` |
-| Cached sweeps compute the prescribed characters, and the instrumented calculation gives the same table | `HookLean.row_correct`, `Work.run_table` |
-| At most \((n+1)p(n)\) calls and \((n+1)p(n)n(n+1)/2\) subtractions per row | `Main` theorem `one_row` |
-| At most \(n+4n\,b(n)+1\) magnitude bits in sweep entries and the difference triangles when \(|\chi|\le n!\) | `SampleBound.sweep_bits`, `SampleBound.triangle_bits` |
-| Correctness with the class-sum prefix bound, and an explicit price for samples and subtractions | `Main` theorems `exact_and_bounded`, `interpolationCharge_le` |
+| `bash verify.sh --core` | Standalone proofs, examples, compiled carry program and small comparisons. Works offline with Lean installed. |
+| `bash verify.sh` | The core, the two external libraries' imported modules, all representation and combinatorics proofs, and both axiom audits. |
+| `bash verify.sh --offline` | The same checks with the dependencies and cache already present. |
+| `(cd HookMathlib && lake env lean Inspect.lean)` | Print selected statements, definitions and axiom dependencies after building. |
+| `bash verify-kernels.sh` | Optional second pass on Linux after a full build. Requires Bubblewrap and access to Lake's checkers. |
 
-For costs \(P\) per sample and \(S\) per subtraction the verified per-row charge is at most
+The [audit](HookLean/HookLean/ProofAudit.lean) walks the two library source
+directories and checks that every module was imported. It rejects new
+axioms in either library. For every project declaration, including private
+and generated ones, it inspects the transitive axiom dependencies. Only
+`propext`, `Classical.choice` and `Quot.sound` are permitted. A placeholder
+proof fails this test. The audit prints the current counts.
 
-\[
- p(n)(n+1)\bigl(P+\tfrac{n(n+1)}2 S\bigr).
-\]
+The optional check first runs `leanchecker` on both libraries. It then
+[exports](HookMathlib/ExportProofs.lean) the project declarations and their
+dependency closure for `lake check --paranoid`. The starting list omits
+Lean's compiler-generated partial copies of recursive functions
+(`_unsafe_rec`). It retains the total definitions and every theorem.
+Dependencies are followed without filtering. The six checkers are Lean
+in paranoid and default modes, lean4lean, nanoda, con-leche and con-ron.
+Allow additional time, RAM and temporary storage for the export.
 
-The group sum defines the required values and would be expensive to evaluate directly. [JacobiTrudi.lean](HookLean/HookLean/JacobiTrudi.lean) implements a separate candidate, proves the scaled recurrence and exact factorial identities, and checks every required grid value at \(n=3\). The general Specht–Jacobi–Trudi identity, a polynomial-cost determinant evaluator and the full cost of data structures and arithmetic remain to be verified. These qualifications matter for the claimed \(p(n)\operatorname{poly}(n)\) bit bound.
+## Compute a coefficient or a hook list
 
-### 3. Sections 3–4 of the manuscript
+The compiled calculator uses sparse tables. From the repository root, run
 
-- [Paired.lean](HookLean/HookLean/Paired.lean) takes Frobenius arms and legs, excluding the diagonal boxes. `Orders` proves exact permutation enumeration with inversion signs for strictly decreasing legs. `Paired.signedFormula_correct` identifies the result with the exhaustive weighted bit count for the paired equations.
-- `Carry.invariant`, `Carry.exact_count` and `Carry.carry_bound` verify the digit recurrence, including signed choices at the units digit. `Products.box_exact` and `StateBound.matrix_sum_correct` identify the bounded matrix products with the same computation.
-- [TreeWork.lean](HookLean/HookLean/TreeWork.lean) proves intermediate width bounds even for partial dot products, and counts \(q^3(L-1)\) multiply-accumulates for a product of \(L\ge1\) square matrices of order \(q\). Theorems `factorial_work` and `rank_work` include the \(d!e!f!\) permutation triples. Under the explicit price hypothesis \(\mathrm{price}(s)\le C s b(s)\), the balanced products have charge \(2^{O(k\log(k+1))} L\log^2(L+1)\) for \(L=b(n)\). The proof gives an explicit inequality. Constructing the leaf matrices, memory traffic, the final signed sum and implementation of fast integer multiplication are outside this model.
-- [AllHooks.lean](HookLean/HookLean/AllHooks.lean) proves that the shared tree returns the same list as the \(n\) individual signed formulas in leg order. The exact number of parent tables across the \(d!e!\) pairs is \(d!e!(2^L-1)<2nd!e!\) for positive \(n\). A full implementation-level bit bound remains open.
-
-### 4. Further results and the boundary of the formalisation
-
-[HookPolynomial.lean](HookMathlib/HookMathlib/HookPolynomial.lean) proves Theorem 1.2's signed binomial formula **assuming** the exterior-power identity `exteriorIdentity`. The support, degree, witness bound \(d!e!(n+1)^{4de-d-e+1}\) and individual term bound \(2^{4de-1}\) are proved for the indicated combinatorial data.
-
-[Extremal.lean](HookLean/HookLean/Extremal.lean) constructs the rank-two family for the output lower bound. Given the sufficient equality condition `EqualityCase`, the output needs at least \(\lfloor n/6\rfloor b(n)\) bits when \(n\ge28\). The general growth, flow, maximum and equality proofs and the Littlewood–Richardson appendix remain outside this project.
-
-[Standard.lean](HookMathlib/HookMathlib/Standard.lean) constructs the rational standard representation in general degree. In [S3.lean](HookMathlib/HookMathlib/S3.lean), `interpolated`, `paired`, `dimensions` and `allHooks` identify the computed answers with actual intertwiner dimensions for the trivial, standard and sign representations. This covers every ordered triple of the three labels. The finite evaluations in these theorems use kernel reduction.
-
-## How to audit it
-
-The extracted project was rebuilt on Linux with the pinned third-party dependencies cached. Both `Audit.lean` files inspect transitive axiom dependencies of the imported project theorems. Together the 33 proof modules yielded 871 theorem declarations **including generated lemmas**. Only `propext`, `Classical.choice` and `Quot.sound` are permitted. The sources contain no `sorry`, `admit` or new axioms. Conditional statements expose their hypotheses in their types.
-
-For example, put the following in `HookMathlib/Inspect.lean` and run `lake env lean Inspect.lean` from that package.
-
-```lean
-import HookMathlib
-open HookLean
-#check Symmetric.frobenius_multiplicity
-#check Symmetric.recover_multiplicity
-#check Symmetric.exact_and_bounded
-#check Paired.signedFormula_correct
-#check TreeWork.rank_work
-#check Hooks.hook_formula
-#print axioms Symmetric.S3.allHooks
+```sh
+cd HookLean
+lake exe carry 2,2 3,1 3,1
+lake exe carry --tree 1,0/1,0 3,1 3,1
+lake exe carry 3,2,1 2,0/2,0
 ```
 
+The first two commands print `1` for $g((2,2),(3,1),(3,1))$, using
+the digit recurrence and balanced products respectively. The third
+prints `[1, 2, 4, 4, 2, 1]` for the square of $(3,2,1)$ in increasing
+order of hook leg length.
+
+* Give three partitions for one coefficient, or two for all hooks. Use
+  `--tree` only with three partitions. Their sizes must agree and be positive.
+* Each argument may give positive rows in weakly decreasing order, or
+  two strictly decreasing lists of nonnegative arms and legs of the same
+  length, separated by `/`. The coordinates exclude the diagonal boxes.
+  The command line reads decimal text.
+* The [sparse proofs](HookMathlib/HookMathlib/SparseCorrectness.lean) and
+  [parser and balanced-product results](HookMathlib/HookMathlib/SparseChecks.lean)
+  cover the mathematical values of all three methods, including the
+  removal of zero counts and pruning by the remaining target. The complexity
+  estimates below apply to the dense algorithms. No runtime or hash-table
+  performance guarantee is made for the CLI.
+
+## How the main proof fits together
+
+All names below are relative to `HookLean`. The definition
+[`Young.kronecker`](HookMathlib/HookMathlib/Kronecker.lean) uses
+[`Symmetric.multiplicity`](HookMathlib/HookMathlib/Multiplicity.lean) to take
+$\dim_{\mathbb C}\operatorname{Hom}_{S_n}(S^\xi,S^\mu\otimes S^\nu)$.
+The partitions have type `Nat.Partition n`. Their ranks and Frobenius
+coordinates come from their Young diagrams.
+
+1. **Signed Young expansion.** [`Young.ch_young`](HookMathlib/HookMathlib/YoungFrobenius.lean)
+   proves the product formula for the Frobenius image of the signed
+   colouring character by decomposing permutations into blocks. Zero-size
+   blocks are allowed. Giambelli, the alternating hook expansion and
+   injectivity of the characteristic give [`Young.specht_expansion`](HookMathlib/HookMathlib/SpechtExpansion.lean).
+   [`Young.specht_induced_expansion`](HookMathlib/HookMathlib/YoungInductionExpansion.lean)
+   expresses the same sum using traces of induced modules.
+2. **Signed orbit count.** [`Young.signed_orbit_count`](HookMathlib/HookMathlib/Orbit.lean)
+   groups triples of colourings by intersection array. In a sign cell
+   of size at least two a [transposition cancels the stabilizer sum](HookMathlib/HookMathlib/OrbitWeight.lean).
+   Every admissible orbit contributes $n!$.
+   [`Young.signedYoung_orbit_count`](HookMathlib/HookMathlib/YoungInductionSums.lean)
+   states the identity for the induced modules.
+3. **Arrays, signs and carries.** [`Young.Arrays.recordsEquiv` and `assignmentEquiv`](HookMathlib/HookMathlib/ArrayEquiv.lean)
+   recover the margins and match arrays to solutions and then to active
+   bit assignments. [`slack_unique`](HookMathlib/HookMathlib/ArraySystem.lean)
+   fixes every slack. [`records_weight` and `assignment_weight`](HookMathlib/HookMathlib/ArraySigns.lean)
+   identify the signs, including the constant leg factor. The determinant
+   signs enter with the permutations. The [direct enumeration bound](HookMathlib/HookMathlib/ArrayRecovery.lean)
+   in §3.3 also follows by recovering the three omitted lines.
+4. **The algorithms.** [`Young.signed_array_formula`, `signedFormula_correct`,
+   `matrix_correct` and `allHooks_correct`](HookMathlib/HookMathlib/Correctness.lean)
+   connect the character computation to the recurrence, matrix product
+   and shared hook tree. [`Growth.signedFormula_all`](HookMathlib/HookMathlib/GrowthKronecker.lean)
+   includes the empty partition. [Stored integer tables](HookMathlib/HookMathlib/Stored.lean)
+   and [binary words](HookMathlib/HookMathlib/BinaryAnswers.lean) refine these computations.
+
+## Theorem 1.1 and costs
+
+[`Young.binary_algorithm`](HookMathlib/HookMathlib/BinaryAlgorithm.lean)
+takes ordinary binary Frobenius inputs. `Input.Represents` allows either
+an empty tape or a single zero bit for zero. [`Input.raw`](HookLean/HookLean/InputWord.lean)
+always uses one bit. The programs [`Binary.single`, `Binary.fast` and `Binary.hooks`](HookLean/HookLean/BinaryInterface.lean)
+compute the size and rank bound themselves. They return low-bit-first
+unsigned digits, with one bit for zero, and a charge.
+
+For positive $n,k$, put $b(x)=\lceil\log_2(x+1)\rceil$ for $x>0$,
+$L=b(n)$ and $K=2^{A k b(k)}$. One exponent constant $A$ works for
+all sizes and rank bounds for a fixed multiplication constant $C$.
+
+| Program | Upper bound on charge | Arithmetic on counts |
+|---|---|---|
+| `Binary.single` | $K L^2$ | Signed additions and subtractions |
+| `Binary.fast f` | $K L b(L)^2$ | Balanced products with `BinaryWord.FastMultiplier f C` |
+| `Binary.hooks` | $K n L$ | Shared digit prefixes, signed additions and subtractions |
+
+The [multiplication contract](HookLean/HookLean/BinaryMultiply.lean)
+requires the low $s$ bits of the signed product for every $s>0$ at a
+charge of at most $C s b(s)$. It is an explicit hypothesis of the
+faster estimate. A verified shift-and-add multiplier satisfies the
+correctness contract with price $20s^2$. Hence `Young.binary_schoolbook`
+also establishes the balanced algorithm's correctness with a concrete
+multiplier. The project does not implement a quasilinear multiplier.
+
+The [indexed bit model](HookLean/HookLean/BitModel.lean) assigns prices to
+binary string and indexed table operations. It includes [input normalisation](HookLean/HookLean/Input.lean),
+[permutation plans](HookLean/HookLean/PlanWork.lean), [address widths, transfers and guards](HookLean/HookLean/SystemPrices.lean),
+[digit updates](HookLean/HookLean/SystemRun.lean), [matrix access and splitting](HookLean/HookLean/BinaryAccess.lean),
+[signed arithmetic](HookLean/HookLean/BinaryAdd.lean) and [output formatting](HookLean/HookLean/Output.lean).
+The proofs bound these charges. They make no claim about Lean compiler
+costs, physical memory layout, a Turing-machine simulation or Python code.
+
+[`Young.input_size`](HookMathlib/HookMathlib/BinaryOptimal.lean) bounds a
+single input including its end markers between $L$ and $4kL$ bits.
+[`Binary.width_cubic`](HookLean/HookLean/BinaryLimits.lean) bounds the
+signed working width by $19k^3 L$. The lower bounds count actual output
+digits. For $k\ge2$ and $n\ge28$ a rank-two family requires at least
+$nL/8$ bits for the list.
+
+## Other results in the paper
+
+| Statement | Lean entry points |
+|---|---|
+| Two-row example in §1.1 | [`TwoRow.kronecker_shape`, `output_bits`](HookMathlib/HookMathlib/TwoRow.lean) |
+| Theorem 1.2, hook polynomial and both bounds | [`Young.exterior_identity`, `hook_polynomial`, `hook_formula`, `hook_formula_bounds`](HookMathlib/HookMathlib/HookFormula.lean) |
+| Theorem 1.3, order of the maximum | [`Young.maximum_order`](HookMathlib/HookMathlib/Maximum.lean), using [upper](HookMathlib/HookMathlib/FlowUpper.lean) and [lower](HookMathlib/HookMathlib/FlowLower.lean) flow counts |
+| Theorem 1.4 and Proposition 1.6, exact threshold, equality pairs and first deficit | [`Young.quartic_maximum`, `quartic_equality`, `first_beyond`](HookMathlib/HookMathlib/Equality.lean) |
+| Corollary 1.5, optimal order of hook-list cost | [`Young.binary_list_optimal`](HookMathlib/HookMathlib/BinaryOptimal.lean) |
+| Corollary 5.1, rank of a constituent | [`Young.rank_bound`](HookMathlib/HookMathlib/Rank.lean) |
+| Theorem 5.3, eventual quasipolynomiality without the positivity assumptions in Conjecture 5.2 | [`Growth.family_qp`](HookMathlib/HookMathlib/GrowthKronecker.lean) |
+| Proposition 6.1, row algorithm | [`RowDP.proposition_rowdp`](HookMathlib/HookMathlib/RowDP.lean), with the [coefficient arithmetic model](HookMathlib/HookMathlib/RowDPCost.lean) |
+| Lemma 7.1, restriction | [`Young.hookPair_lr`, `hookPair_skew`](HookMathlib/HookMathlib/Restriction.lean) |
+| Proposition 7.2, positive flow counts and generating functions | [`Young.hook_flow`, `hook_flow_self`](HookMathlib/HookMathlib/RestrictionFlows.lean), [series and truncated products](HookMathlib/HookMathlib/FlowSeries.lean) |
+| Lemma 7.3, half-size bounds | [`Young.skew_half`, `Young.IsFlow.half`](HookMathlib/HookMathlib/RestrictionHalf.lean) |
+| Lemma 8.1, injective enlargement | [`Semigroup.monotone`](HookMathlib/HookMathlib/Semigroup.lean), [`Young.enlarge_injective`, `enlarge_separated`, `enlarge_mono`](HookMathlib/HookMathlib/Enlarge.lean) |
+| Proposition 9.1, strict maximum at zero excess | [`Young.FlowSeries.extract_strict`](HookMathlib/HookMathlib/FlowSeriesSquare.lean), [rational forms for the two series](HookMathlib/HookMathlib/FlowSeriesRational.lean) |
+| §10 example at size 64 | [`Young.example_64`](HookMathlib/HookMathlib/Equality.lean), [subdiagram counts](HookMathlib/HookMathlib/DoubleExample.lean) |
+| Propositions A.1 and A.2, Littlewood–Richardson coefficients and dimension ratios | [`Appendix.padding`, `cubic`](HookMathlib/HookMathlib/Appendix.lean), [padding asymptotic](HookMathlib/HookMathlib/AppendixEquivalent.lean), [cubic bounds](HookMathlib/HookMathlib/AppendixCubic.lean) |
+
+The index lists the mathematical conclusions. Some proofs use different
+arguments from the manuscript. For example the rank-two strict inequality
+uses [integer flow counts](HookMathlib/HookMathlib/DoubleStrict.lean).
+The project does not formalise the literature survey or every intermediate
+identity in alternative derivations.
+
+## Separate character-table algorithm
+
+[`Symmetric.class_formula`](HookMathlib/HookMathlib/CharacterRow.lean)
+proves the class sum for finite-dimensional representations of $S_n$
+over a field of characteristic zero. The cycle index includes the fixed
+points. For a cycle multiplicity vector $a$, write $|a|_w=\sum_i i a_i$.
+The mixed difference of
+$F_\rho(x)=\sum_g\chi^\rho(g)\prod_i (i x_i)^{a_i(g)}$
+at zero is $n!\chi^\rho(a)$ when $|a|_w=n$.
+[`Symmetric.recover_multiplicity`](HookMathlib/HookMathlib/Frobenius.lean)
+needs sample agreement only on the finite grid $|a|_w\le n$.
+
+[`JT.sample_eq_frobenius`, `row_specht` and `fromSamples_kronecker`](HookMathlib/HookMathlib/ExpansionJT.lean)
+verify the integer Jacobi–Trudi evaluator, the full character row and the
+class-sum algorithm for arbitrary partitions. [`Symmetric.one_row` and
+`interpolationCharge_le`](HookMathlib/HookMathlib/Main.lean) give per-row
+charge at most $p(n)(n+1)(P+n(n+1)S/2)$ at prices $P$ per sample and $S$
+per subtraction. The sweep and class-sum numerator prefixes have respective
+magnitude bounds of $n+4nL+1$ and $4nL$ bits for positive $n$.
+The [example evaluator](HookLean/HookLean/JacobiTrudi.lean) uses Laplace
+expansion. A polynomial bit cost for computing one determinant and a full
+$p(n)\operatorname{poly}(n)$ bound for this separate algorithm are outside
+these results.
+
+## Numerical cross-checks
+
+With Python 3.10 or newer, run the following in `HookLean` after building.
+
+```sh
+lake env lean --run Compute.lean 2,2 3,1 3,1
+python3 check_rows.py
+python3 check_sparse.py
+```
+
+The first command prints `1` by interpolation. The row test compares all
+3,582 character entries through size ten to a Murnaghan–Nakayama recursion.
+The sparse test compares the compiled calculator with independent character
+inner products for 1,100 unordered triples and 1,461 hook values through
+size seven. It also checks balanced products, malformed inputs and the
+large two-row examples with $s=2^{128}+3$ and $s=2^{1000}+3$. Use
+`--through 8` to extend the small direct and hook tests by one degree.
+These tests are independent of Lean's proof checking.

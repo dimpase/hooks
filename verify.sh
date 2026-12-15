@@ -36,6 +36,8 @@ if [[ "${1:-}" == --core ]]; then exit 0; fi
   fi
   lake --no-cache build
   lake --no-cache env lean Audit.lean
+  # Keep the reader's index in sync without printing every statement.
+  lake --no-cache env lean Inspect.lean | sed -n '/depends on axioms/p; /error:/p'
 )
 echo 'Both projects and both axiom audits passed.'
 

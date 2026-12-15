@@ -1,0 +1,117 @@
+import HookMathlib
+
+/-!
+# Reader's guide to the statements
+
+Run `lake env lean Inspect.lean` in HookMathlib, or open this file in
+the editor and follow a declaration to its definition. For exhaustive
+coverage and axiom checks, see Audit.lean.
+-/
+
+open HookLean
+
+-- Representation-theoretic definition used throughout
+#print Young.kronecker
+#print Symmetric.multiplicity
+#print Young.axis
+#print Young.rank
+#check Young.specht_product_sum
+
+-- Signed characters and arrays, Proposition 3.1 and Lemma 3.2
+#check Young.ch_young
+#check Young.specht_expansion
+#check Young.specht_induced_expansion
+#check Young.signed_burnside
+#check Young.signed_orbit_count
+#check Young.signedYoung_orbit_count
+#check Young.signed_array_formula
+#check Young.Arrays.slack_unique
+#check Young.Arrays.recordsEquiv
+#check Young.Arrays.records_weight
+#check Young.Arrays.assignmentEquiv
+#check Young.Arrays.assignment_weight
+#check Young.Arrays.candidate_card
+#check Young.Arrays.enumeration_bound
+
+-- Theorem 1.1, from the digit recurrence to the binary interface
+#check Growth.signedFormula_all
+#check Young.matrix_correct
+#check Young.allHooks_correct
+#check Young.stored_single
+#check Young.stored_hooks
+#print Input.Represents
+#check Input.word_iff
+#check Input.represents_raw
+#check Binary.digits_decode
+#print BinaryWord.Contract
+#print BinaryWord.FastMultiplier
+#check BinaryWord.schoolbook_contract
+#check Young.binary_schoolbook
+#check Young.input_size
+#check Young.bits_eq_clog
+#check Young.binary_algorithm
+#check TwoRow.kronecker_shape
+#check Young.binary_single_lower
+#check Young.binary_list_optimal
+
+-- Theorems 1.2 and 5.3, Corollary 5.1 and Proposition 6.1
+#check Young.exterior_identity
+#check Young.hook_polynomial
+#check Young.hook_formula
+#check Young.hook_formula_bounds
+#check Young.kronecker_hook_reverse
+#check Young.rank_bound
+#check Growth.family_qp
+#check RowDP.proposition_rowdp
+
+-- Sections 7 to 10, Theorems 1.3 and 1.4 and Proposition 1.6
+#check Young.hookPair_lr
+#check Young.hookPair_skew
+#check Young.hook_flow
+#check Young.hook_flow_self
+#check Young.hook_flow_series
+#check Young.hook_flow_poly
+#check Young.skew_half
+#check Young.IsFlow.half
+#check HookLean.Semigroup.monotone
+#check Young.enlarge_injective
+#check Young.enlarge_separated
+#check Young.enlarge_mono
+#check Young.Flow.card_upper
+#check Young.Flow.card_lower
+#check Young.maximum_order
+#check Young.FlowSeries.F_zero
+#check Young.FlowSeries.F_one
+#check Young.zero_flow_card
+#check Young.strict_flow_card
+#check Young.quartic_maximum
+#check Young.quartic_equality
+#check Young.first_beyond
+#check Young.example_64
+#check Young.subdiagrams_twenty
+#check Young.subdiagrams_twenty_one
+
+-- Propositions A.1 and A.2
+#check Appendix.lr_le_ratio
+#check Appendix.padding
+#check Appendix.pad_exponent_limit
+#check Appendix.pad_equivalent
+#check Appendix.cubic
+#check Appendix.cubic_theta
+
+-- Separate algorithms and the calculator
+#check Symmetric.class_formula
+#check Symmetric.exact_and_bounded
+#check JT.sample_eq_frobenius
+#check JT.row_specht
+#check JT.fromSamples_kronecker
+#check JT.compute
+#check Sparse.parsed_single
+#check Sparse.parsed_hooks
+#check Sparse.single_eq_jacobi_trudi
+#check Sparse.large_examples
+
+#print axioms Young.signed_array_formula
+#print axioms Young.binary_algorithm
+#print axioms Young.quartic_equality
+#print axioms Appendix.cubic
