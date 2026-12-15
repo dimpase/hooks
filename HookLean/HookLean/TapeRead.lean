@@ -1,7 +1,7 @@
 import HookLean.SystemArithmetic
 
 /-!
-# Sequential access to local tables
+# Sequential access to matrix entries
 
 A list represents consecutive fixed-width records. Starting at its
 first record, decrement the binary address once per record. A borrow

@@ -71,11 +71,18 @@ phase evaluation and additions. The constant is a choice of cost units. -/
 def localBase (k : Nat) :=
   32 * ((6*k+1)^2 * (addressBits k+1)^2 + (6*k+1)*(OutputBound.rate k+2))
 
-/-- The sequential scans cost a further factor depending only on rank. -/
-def base (k : Nat) :=
-  localBase k + Index.scanRate (addressBits k) * (OutputBound.rate k + 3)
+/-- A constant number of local operations suffices per state for the
+ordered carry scans, including both parity selections from a parent. -/
+def base (k : Nat) := 16*localBase k
 
-theorem localBase_le (k : Nat) : localBase k ≤ base k := Nat.le_add_right _ _
+theorem localBase_le (k : Nat) : localBase k ≤ base k :=
+  Nat.le_mul_of_pos_left _ (by decide : 0 < 16)
+
+/-- Arbitrary accesses to products of matrices have a separate price.
+This extra factor does not enter the direct or the hook-list algorithms. -/
+def leafBase (k : Nat) := base k + Index.scanRate (addressBits k)
+
+theorem base_le_leafBase (k : Nat) : base k ≤ leafBase k := Nat.le_add_right _ _
 
 /-- Common budget for a vector or list operation on full-width counts. -/
 def word (k n : Nat) := base k * bits n
@@ -89,7 +96,7 @@ theorem covers_output (k n : Nat) : OutputBound.width k n ≤ word k n := by
 
 /-- A digit matrix uses the rank-dependent count width and a target
 position counter with at most `bits L` bits. -/
-def leafWord (k n : Nat) := base k * bits (bits n)
+def leafWord (k n : Nat) := leafBase k * bits (bits n)
 
 def uniform (u : Nat) : Prices where
   read := u

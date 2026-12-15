@@ -14,29 +14,29 @@ open BinaryWord TreeWork Products
 
 variable {m q k n : Nat} {f : Multiplier} {price : Nat → Nat}
 
-/-- Charge the scan of the final matrix, the transfers and sign extension. -/
-def rootCost (W s : Nat) := 2*transfer W s + 3*s + scanRate W*(s+1)
+/-- The answer is always the first word of the first column. -/
+def firstWord (M : BinaryWord.Matrix) : Word :=
+  (M.toList.headD #[]).toList.headD []
 
-theorem root_access_le {W a s : Nat} (hq : q ≤ 2^W) (ha : a ≤ s)
-    (M : BinaryWord.Matrix) (z : Fin q) :
-    2*transfer W s + 3*s + (readMatrix a M z z).2 ≤ rootCost W s := by
-  apply Nat.add_le_add_left
-  apply Nat.le_trans (readMatrix_le hq ha _ _ _)
-  rw [scanRate, Nat.mul_assoc]
-  exact Nat.mul_le_mul_right _ (by decide : 2 ≤ 8)
+theorem firstWord_eq (M : BinaryWord.Matrix) (z : Fin q) (hz : z.val = 0) :
+    firstWord M = get M z z := by
+  simp only [firstWord, BinaryWord.get, hz, List.headD_eq_head?_getD,
+    List.head?_eq_getElem?, Array.getElem?_toList]
+
+def rootCost (W s : Nat) := 2*transfer W s + 3*s
 
 theorem rootCost_le (k n : Nat) :
     rootCost (addressBits k) (OutputBound.width k n) ≤ word k n := by
-  have h := units_word k n (Nat.zero_le _)
-  unfold rootCost transfer units at *
+  have h := piece_le (units_word k n (Nat.zero_le _))
+  unfold rootCost transfer piece at *
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h ⊢
   omega
 
-def rootAt (f : Multiplier) (k L N : Nat) (z : Fin q)
+def rootAt (f : Multiplier) (k L N : Nat) (_z : Fin q)
     (ms : List BinaryWord.Matrix) : Word × Nat :=
-  let p := chain f q (base k * bits L) N ms
+  let p := chain f q (leafBase k * bits L) N ms
   let s := precision (OutputBound.rate k) L
-  (extend (s - precision N L) (readMatrix (precision N L) p.1 z z).1,p.2 + rootCost (addressBits k) s)
+  (extend (s - precision N L) (firstWord p.1),p.2 + rootCost (addressBits k) s)
 
 def rootEntry (f : Multiplier) (k n N : Nat) (z : Fin q)
     (ms : List BinaryWord.Matrix) : Word × Nat :=
@@ -49,7 +49,7 @@ def rootPrice (price : Nat → Nat) (k n : Nat) :=
 including the final cost of reading the answer. -/
 theorem root_refines (h : Contract f price) (k n : Nat) (c : Fin q → Carry.Vec m)
     (hc : Function.Injective c) (A : List (Carry.Column m)) (b : Carry.Vec m) (z : Fin q)
-    (hN : A.length ≤ OutputBound.rate k) :
+    (hz : z.val = 0) (hN : A.length ≤ OutputBound.rate k) :
     let ds := matrices c A b (bits n)
     let ps := Packed.tree q (rootPrice price k n) A.length (ds.map Packed.encode)
     Refines (encode (OutputBound.width k n))
@@ -64,7 +64,7 @@ theorem root_refines (h : Contract f price) (k n : Nat) (c : Fin q → Carry.Vec
   dsimp only [Refines,rootEntry,rootAt]
   rw [← leafWord, ← OutputBound.width]
   rw [Packed.tree_encode]
-  simp only [Prod.map,id_eq,compute_result,Packed.decode_encode,matrices,he,readMatrix_eq,get_store,
+  simp only [Prod.map,id_eq,compute_result,Packed.decode_encode,matrices,he,firstWord_eq _ z hz,get_store,
     extend_encode hw,Nat.add_sub_of_le hp]
   refine ⟨rfl,Nat.add_le_add (Nat.le_trans hu ?_) (rootCost_le ..)⟩
   exact compute_mono (fun _ => Nat.le_add_right _ _) _ _

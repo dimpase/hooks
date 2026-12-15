@@ -40,7 +40,8 @@ theorem phaseRow_refines (hu : units W s m I ≤ U) (a : Bits.Axis) (ha : a.leng
   have hm := output_allowance hu
   have hi : 8*I ≤ U := by
     have : I ≤ (m+1)*I := Nat.le_mul_of_pos_left I (Nat.succ_pos m)
-    unfold units at hu
+    have hu := piece_le hu
+    unfold piece at hu
     omega
   induction n generalizing xs j with
   | zero => simp [Refines, phaseRow]

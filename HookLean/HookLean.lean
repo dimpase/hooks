@@ -12,6 +12,10 @@ import HookLean.DigitStream
 import HookLean.Extraction
 import HookLean.Extremal
 import HookLean.Factorial
+import HookLean.Forward
+import HookLean.ForwardAdd
+import HookLean.ForwardGen
+import HookLean.ForwardRoute
 import HookLean.Grid
 import HookLean.Input
 import HookLean.JacobiTrudi
@@ -24,6 +28,7 @@ import HookLean.Paired
 import HookLean.Products
 import HookLean.ProofAudit
 import HookLean.QuadraticCost
+import HookLean.RadixOrder
 import HookLean.RankFactor
 import HookLean.SampleBound
 import HookLean.SparseInput

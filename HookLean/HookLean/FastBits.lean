@@ -20,14 +20,14 @@ theorem bits_le_treeLength (n : Nat) : bits n ≤ treeLength n :=
 
 def treeFactor (C k : Nat) :=
   let N := 8*k^3+3*k
-  (8+(9*N+25))*base k + (C+base k)*(N+2)*(bits (N+2)+1) + 6*base k
+  (8+(9*N+25))*leafBase k + (C+base k)*(N+2)*(bits (N+2)+1) + 6*base k
 
 def fastFactor (C k : Nat) :=
   setupFactor k + 2^(72*k + bits k*(39*k)) * treeFactor C k
 
 theorem leaf_bound (k n N : Nat) :
     ((uniform (leafWord k n)).slot + (uniform (leafWord k n)).parent N)*bits n ≤
-      (8+(9*N+25))*base k * treeLength n := by
+      (8+(9*N+25))*leafBase k * treeLength n := by
   have hs := Prices.slot_uniform _ _ (uniform_bound (leafWord k n))
   have hp := Prices.parent_uniform _ _ (uniform_bound (leafWord k n)) N
   apply Nat.le_trans (Nat.mul_le_mul_right _ (Nat.add_le_add hs hp))

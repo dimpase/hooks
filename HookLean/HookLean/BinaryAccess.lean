@@ -32,11 +32,12 @@ theorem pointer_scan_le (k n : Nat) :
   have h₄ : 32*(W+1)*I ≤ localBase k * I :=
     Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_trans h₃ (Nat.le_add_right _ _)))
   rw [Nat.mul_assoc] at h₄
-  rw [leafWord, base, Nat.add_mul]
+  rw [leafWord, leafBase, Nat.add_mul]
   apply Nat.add_le_add
-  · change 16*(W+I+1) ≤ localBase k * I
+  · apply Nat.le_trans _ (Nat.mul_le_mul_right _ (localBase_le k))
+    change 16*(W+I+1) ≤ localBase k * I
     omega
-  · exact Nat.le_trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)) (Nat.le_mul_of_pos_right _ hi)
+  · exact Nat.le_mul_of_pos_right _ hi
 
 theorem pointer_le (k n : Nat) : 16*pointer k n ≤ leafWord k n :=
   Nat.le_trans (Nat.le_add_right _ _) (pointer_scan_le k n)

@@ -89,16 +89,17 @@ local macro "rank_bound" : tactic =>
     | apply RankBound.pow)
 
 theorem base_rank : RankBound base := by
-  unfold base
-  apply RankBound.add
-  · unfold localBase addressBits OutputBound.rate
+  unfold base localBase addressBits OutputBound.rate
+  rank_bound
+
+theorem leafBase_rank : RankBound leafBase := by
+  unfold leafBase
+  apply RankBound.add base_rank
+  unfold Index.scanRate Index.passCost Index.stride
+  have ha : RankBound addressBits := by
+    unfold addressBits
     rank_bound
-  · unfold Index.scanRate Index.passCost Index.stride
-    have ha : RankBound addressBits := by
-      unfold addressBits
-      rank_bound
-    unfold OutputBound.rate
-    rank_bound
+  rank_bound
 
 theorem setup_rank : RankBound setupFactor := by
   unfold setupFactor PlanWork.budget PlanWork.axisCost PlanWork.maxCompile
@@ -127,6 +128,7 @@ theorem fast_rank (C : Nat) : RankBound (fastFactor C) := by
   unfold treeFactor
   dsimp only
   have hb := base_rank
+  have hl := leafBase_rank
   rank_bound
 
 /-- One constant works for all three algorithms simultaneously. -/

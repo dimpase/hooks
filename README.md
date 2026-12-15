@@ -191,13 +191,21 @@ setup. The current column contains $m$ bits. A hook level shares the
 column across all its nodes, and a digit matrix shares it across all
 its starting states. No indexed access by digit position is needed.
 
-The [table reader](HookLean/HookLean/TapeRead.lean) decrements a
-binary address once per record, including the return pass in the
-price. [Carry-table loads](HookLean/HookLean/SystemSlot.lean) scan
-words. [Matrix reads](HookLean/HookLean/PackedMul.lean) scan columns,
-then words within a column. The extra cost depends on the address
-bound $W=24k+15k b(k)+1$. Both dimensions are at most $2^W$, so the
-[larger rank factor](HookLean/HookLean/RankFactor.lean) still fits $K$.
+The [carry reader](HookLean/HookLean/Forward.lean) serves $r$ requests
+from a table of $Q$ words in at most $Q+r$ iterations. The [order
+proof](HookLean/HookLean/RadixOrder.lean) covers lifting a table, shifting
+a copy under the column guard, and both parity selections. The
+[update](HookLean/HookLean/ForwardAdd.lean) adds or subtracts corresponding
+words in order. The [shared budget](HookLean/HookLean/SystemStore.lean)
+allows each child to scan the entire temporary table, including skipped
+entries. This keeps the time per temporary state polynomial in the rank
+and linear in the bit length for the direct and hook-list algorithms.
+
+The [matrix reader](HookLean/HookLean/PackedMul.lean) scans columns,
+then words within a column, using a [binary countdown](HookLean/HookLean/TapeRead.lean).
+Its additional cost depends on the address bound $W=24k+15k b(k)+1$.
+Both dimensions are at most $2^W$, so the [larger rank factor](HookLean/HookLean/RankFactor.lean)
+still fits $K$. The root answer is the first word of the first column.
 
 The [bit model](HookLean/HookLean/BitModel.lean) assigns prices to
 binary string, sequential access and local indexed operations. It includes [input normalisation](HookLean/HookLean/Input.lean),

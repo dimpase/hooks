@@ -1,11 +1,12 @@
-import HookLean.SystemSlot
+import HookLean.ForwardAdd
 
 /-!
 # Materialized scans with binary arithmetic and checked addresses
 
-Every output array is built by decoding every state once per slot. We
-compare the costs to the existing instrumentation at each call, retaining
-the distinction between successful and unsuccessful column guards.
+Every state is decoded a constant number of times per table pass.
+Lifting the input and selecting both parity classes use three passes
+over boxes of at most the temporary table size. The two selections
+are charged against this common allowance, including skipped words.
 -/
 
 namespace HookLean.BitModel.Index
@@ -42,15 +43,7 @@ theorem build_refines (hd : Space W D m) (hu : units W s m I ≤ U)
   constructor
   · exact congrArg Array.ofFn (funext fun i => (he i).1)
   · exact sum_slots_le _ _ _ (fun i =>
-      Nat.add_le_add (Nat.add_le_add (state_le hu i) (transfer_le hu)) (he i).2)
-
-def update (W s D : Nat) (v : BinaryColumn m) (T : TableBits) :=
-  build W s D (slot W s D v T)
-
-theorem update_refines (hd : Space W D m) (hu : units W s m I ≤ U)
-    (v : BinaryColumn m) (T : Array Int) :
-    Refines (pack s) (update W s D v (pack s T)) (meterUpdate (uniform U) D v.decode T) :=
-  build_refines hd hu _ _ (slot_refines hd hu v T)
+      Nat.add_le_add (Nat.add_le_add (state_le (piece_le hu) i) (transfer_le (piece_le hu))) (he i).2)
 
 def scan (W s D : Nat) : List (BinaryColumn m) → TableBits → TableBits × Nat
   | [], T => (T,0)
@@ -73,33 +66,54 @@ theorem scan_refines (hd : Space W D m) (hu : units W s m I ≤ U)
 theorem Space.half (hd : Space W (2*D) m) : Space W D m :=
   hd.mono (by have := hd.pos; omega) (by omega)
 
+open Forward
+
 /-- Lift the carry table to the larger index box and update it once per
 active column. -/
 def prepare (W s D : Nat) (vs : List (BinaryColumn m)) (T : TableBits) :=
-  let x := build W s (2*D) (load W s D T : Vec m → Word × Nat)
+  let x := route W s (2*D) (D^m) (padAt (m := m) W D) T
   let y := scan W s (2*D) vs x.1
   (y.1, y.2+x.2)
 
+/-- Either selection may have to pass over *all* temporary positions. -/
+def selection (W s m I D : Nat) := (2*D)^m * (6*piece W s m I)
+
 theorem prepare_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (vs : List (BinaryColumn m)) (T : Array Int) :
-    Refines (pack s) (prepare W s D vs (pack s T))
-      (meterPrepare (uniform U) D (vs.map BinaryColumn.decode) T) := by
+    let x := prepare W s D vs (pack s T)
+    let y := meterPrepare (uniform U) D (vs.map BinaryColumn.decode) T
+    x.1 = pack s y.1 ∧ x.2 + 2*selection W s m I D ≤ y.2 := by
   let G (w : Vec m) := (lookup D T w,U)
-  have h := build_refines hd hu (load W s D (pack s T)) G (fun w hw =>
-    load_refines hd.half hu T w (fun i => Nat.lt_trans (hw i) hd.digit))
+  have hp := pad_spec hd.half hd (by omega) s I T
+  have hb : (meterStore (uniform U) (2*D) G).1 = Dense.store (2*D) (lookup (m := m) D T) :=
+    meterStore_result ..
   have hs := scan_refines hd hu vs (meterStore (uniform U) (2*D) G).1
-  simp only [prepare, h.1]
-  exact ⟨hs.1, Nat.add_le_add hs.2 h.2⟩
+  have hl : selection W s m I D + 2*selection W s m I D ≤ (meterStore (uniform U) (2*D) G).2 := by
+    apply Nat.le_trans _ (Nat.le_add_right ((2*D)^m * (U+U)) _)
+    rw [selection, Nat.mul_left_comm 2, ← Nat.mul_add]
+    apply Nat.mul_le_mul_left
+    unfold units at hu
+    omega
+  have hcost := hs.2
+  rw [hb] at hs
+  simp only [prepare, hp.1]
+  constructor
+  · rw [hs.1, ← hb]
+    rfl
+  · rw [Nat.add_assoc, ← hb]
+    exact Nat.add_le_add hcost (Nat.le_trans (Nat.add_le_add_right hp.2 _) hl)
 
 /-- Materialize the chosen parity class in the smaller carry box. -/
 def pickTable (W s I D : Nat) (b : Vec m) (T : TableBits) :=
-  build W s D (pickSlot W s I D b T)
+  route W s D ((2*D)^m) (parityAt W I D b) T
 
-theorem pickTable_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
+theorem pickTable_refines (hd : Space W (2*D) m) (U I : Nat)
     (b : Vec m) (hb : ∀ i, b i ≤ 1) (T : Array Int) :
-    Refines (pack s) (pickTable W s I D b (pack s T))
-      (meterFinish (uniform U) D b 0 T) :=
-  build_refines hd.half hu _ _ (pickSlot_refines hd hu b hb T)
+    (pickTable W s I D b (pack s T)).1 =
+      pack s (meterFinish (uniform U) D b 0 T).1 ∧
+    (pickTable W s I D b (pack s T)).2 ≤ selection W s m I D := by
+  rw [meterFinish_result]
+  exact parity_spec hd b hb s I T
 
 def initial (W s D : Nat) (u : Vec m) := build W s D (basis W s u)
 

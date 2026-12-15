@@ -44,6 +44,7 @@ theorem vector_read_le (k n m : Nat) (hm : m ≤ 6*k) :
   refine Nat.le_trans (Nat.mul_le_mul_left (2*m) hu) ?_
   rw [← Nat.mul_assoc (2*m), ← Nat.mul_assoc]
   apply Nat.mul_le_mul_right
+  apply Nat.le_trans _ (base_le_leafBase k)
   apply Nat.le_trans _ (localBase_le k)
   have h₁ := Nat.le_mul_of_pos_left (6*k+1) (Nat.succ_pos (6*k))
   have h₂ := Nat.le_mul_of_pos_left A ha

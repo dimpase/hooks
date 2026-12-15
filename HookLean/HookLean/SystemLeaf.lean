@@ -30,7 +30,8 @@ theorem basisAt_refines (hd : Space W D m) (hu : units W s m I ≤ U)
   refine ⟨?_,?_⟩
   · simp only [basisAt, state_result hd.pos hd.digit hd.box, h.1]
   · simp only [basisAt, basis, shift_cost, state, digits_cost]
-    unfold units at hu
+    have hu := piece_le hu
+    unfold piece at hu
     simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at hu ⊢
     rw [Nat.mul_left_comm W 18, Nat.mul_left_comm m 18, ← Nat.mul_assoc m W 8,
       Nat.mul_left_comm m 4, Nat.mul_left_comm m 12]
@@ -117,10 +118,8 @@ theorem leaves_spec (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
 theorem units_leaf_length {k n N : Nat} (hm : m ≤ 6*k) (hN : N ≤ 8*k^3+3*k) :
     units (addressBits k) (N+2) m (bits (bits n)) ≤ leafWord k n := by
   apply Nat.le_trans _ (units_leaf k n hm)
-  unfold units
-  have hs : N+2 ≤ OutputBound.rate k+2 := by unfold OutputBound.rate; omega
-  exact Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_left _ hs) _)
-    (Nat.mul_le_mul_left _ (Nat.add_le_add_right hs _))
+  apply Nat.mul_le_mul_left
+  exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by unfold OutputBound.rate; omega)) _
 
 /- Small kernel evaluations of the same two-column example as DenseTree.
 The marked column cancels every positive total. The first transition

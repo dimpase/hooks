@@ -23,7 +23,8 @@ and XOR gates. The remaining allowance covers signed count operations. -/
 theorem output_allowance (hu : units W s m I ≤ U) : 32*(m+1) + 16*s ≤ U := by
   have h := Nat.le_mul_of_pos_right (m+1) (Nat.pow_pos (n := 2) (Nat.succ_pos W))
   change m+1 ≤ (m+1)*(W+1)^2 at h
-  unfold units at hu
+  have hu := piece_le hu
+  unfold piece at hu
   omega
 
 /-- Copy an intermediate or final result onto an output tape. -/

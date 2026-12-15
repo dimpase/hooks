@@ -34,14 +34,14 @@ theorem packedFast_result {f : Multiplier} {price : Nat → Nat} (hf : Contract 
       sumPlans a b c (fun x y z => StateBound.matrixTerm k hk x y z n) :=
   (packedFast_refines hf k hk a b c n).1.trans (fast_result ..)
 
-def binaryRate (C k : Nat) := C + (11 + base k) + base k
+def binaryRate (C k : Nat) := C + (11 + leafBase k) + leafBase k
 
 theorem binary_tariff (C k n : Nat) :
     FastAt (tariff (fun s => C*s*bits s) (leafWord k n)) (binaryRate C k) (bits n) := by
   intro s _
   let B := max (bits s) (bits (bits n))
   have h₁ : C*s*bits s ≤ C*s*B := Nat.mul_le_mul_left _ (Nat.le_max_left ..)
-  have h₂ : leafWord k n * s ≤ base k * s * B := by
+  have h₂ : leafWord k n * s ≤ leafBase k * s * B := by
     rw [leafWord,Nat.mul_right_comm]
     exact Nat.mul_le_mul_left _ (Nat.le_max_right ..)
   have h₃ : 11*s ≤ 11*s*B := Nat.le_mul_of_pos_right _ (Nat.lt_of_lt_of_le
@@ -69,6 +69,7 @@ theorem binary_rank (C : Nat) : RankBound (binaryFactor C) := by
   unfold binaryRate
   with_reducible repeat' first
     | exact base_rank
+    | exact leafBase_rank
     | exact RankBound.self
     | exact RankBound.const _
     | apply RankBound.log

@@ -45,8 +45,16 @@ theorem carry_space (hk : 0 < k) (hm : m ≤ 6*k) :
   (temp_space hk hm).mono (StateBound.width_pos hk) (by omega)
 
 /-- A budget shared by the individual fields of `Dense.Prices`. -/
-def units (W s m I : Nat) : Nat :=
-  32*((m+1)*(W+1)^2) + 8*((m+1)*I) + 16*s + scanRate W*(s+1)
+def piece (W s m I : Nat) : Nat :=
+  32*((m+1)*(W+1)^2) + 8*((m+1)*I) + 16*s
+
+def units (W s m I : Nat) := 16 * piece W s m I
+
+theorem piece_le (h : units W s m I ≤ U) : piece W s m I ≤ U :=
+  Nat.le_trans (Nat.le_mul_of_pos_left _ (by decide : 0 < 16)) h
+
+theorem piece_mono {J : Nat} (h : I ≤ J) : piece W s m I ≤ piece W s m J :=
+  Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h)) _) _
 
 def transfer (W s : Nat) := 2*W + 2*s + 4
 
@@ -65,12 +73,10 @@ theorem units_le {t : Nat} (ht : 0 < t) (hw : W ≤ addressBits k) (hm : m ≤ 6
       (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))) hi
   have h₃ : s ≤ (6*k+1)*(OutputBound.rate k+2)*t :=
     Nat.le_trans hs (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
-  rw [units, base, Nat.add_mul _ _ t]
-  apply Nat.add_le_add
-  · rw [localBase, Nat.mul_assoc 32 _ t, Nat.add_mul _ _ t]
-    omega
-  · rw [Nat.mul_assoc, Nat.succ_mul (OutputBound.rate k + 2)]
-    exact Nat.mul_le_mul (scanRate_mono hw) (by omega)
+  rw [units, base, Nat.mul_assoc 16]
+  apply Nat.mul_le_mul_left
+  rw [piece, localBase, Nat.mul_assoc 32 _ t, Nat.add_mul _ _ t]
+  omega
 
 theorem units_word (k n : Nat) (hm : m ≤ 6*k) :
     units (addressBits k) (OutputBound.width k n) m (bits n) ≤ word k n :=
@@ -78,36 +84,36 @@ theorem units_word (k n : Nat) (hm : m ≤ 6*k) :
 
 theorem units_leaf (k n : Nat) (hm : m ≤ 6*k) :
     units (addressBits k) (OutputBound.rate k+2) m (bits (bits n)) ≤ leafWord k n :=
-  units_le (Nat.succ_pos _) (Nat.le_refl _) hm (Nat.le_refl _)
-    (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
+  Nat.le_trans (units_le (Nat.succ_pos _) (Nat.le_refl _) hm (Nat.le_refl _)
+    (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))) (Nat.mul_le_mul_right _ (base_le_leafBase k))
 
-variable (h : units W s m I ≤ U)
+variable (h : piece W s m I ≤ U)
 
 include h in
 theorem transfer_le : transfer W s ≤ U := by
-  unfold transfer units at *
+  unfold transfer piece at *
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h
   omega
 
 include h in
-theorem add_le : 10*s ≤ U := by unfold units at h; omega
+theorem add_le : 10*s ≤ U := by unfold piece at h; omega
 
 include h in
-theorem sub_le : 12*s ≤ U := by unfold units at h; omega
+theorem sub_le : 12*s ≤ U := by unfold piece at h; omega
 
 include h in
 theorem state_le (i : Fin (D^m)) : (state W D i).2 ≤ U := by
   simp only [state, digits_cost]
-  unfold units at h
+  unfold piece at h
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h ⊢
   rw [Nat.mul_left_comm W 18, Nat.mul_left_comm m 18, ← Nat.mul_assoc m W 8, Nat.mul_left_comm m 4]
   omega
 
 include h in
 theorem lookup_le (D : Nat) (w : Vec m) :
-    (inside W D w).2 + (index W D w).2 + transfer W s + scanRate W*(s+1) ≤ U := by
+    (inside W D w).2 + (index W D w).2 + transfer W s ≤ U := by
   rw [inside_cost, index_cost]
-  unfold transfer units at *
+  unfold transfer piece at *
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h ⊢
   rw [Nat.mul_left_comm W 12, Nat.mul_left_comm m 12 (W * W), ← Nat.mul_assoc m W 6,
     Nat.mul_left_comm m 4, Nat.mul_left_comm m 10, Nat.mul_left_comm m 12]
@@ -117,14 +123,14 @@ include h in
 theorem guard_le (x y : Vec m) :
     (shift W x y).2 + (shift W y x).2 + 2 ≤ U := by
   rw [shift_cost, shift_cost]
-  unfold units at h
+  unfold piece at h
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h ⊢
   rw [Nat.mul_left_comm m 12, Nat.mul_left_comm m 4]
   omega
 
 include h in
 theorem select_le : selectCost W I m ≤ U := by
-  unfold selectCost units at *
+  unfold selectCost piece at *
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h ⊢
   rw [Nat.mul_left_comm m 4, Nat.mul_left_comm m 2]
   omega

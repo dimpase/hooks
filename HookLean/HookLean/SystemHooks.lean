@@ -47,12 +47,13 @@ theorem splitDigits_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     · exact ht
     · exact read_le T j i
   let out := (meterPrepare (uniform U) D (active (A.map BinaryColumn.decode) j) X).1
-  have hlo := pickTable_refines hd hu _ (he 0 (by decide)) out
-  have hhi := pickTable_refines hd hu _ (he 1 (by decide)) out
+  have hlo := pickTable_refines (s := s) hd U I _ (he 0 (by decide)) out
+  have hhi := pickTable_refines (s := s) hd U I _ (he 1 (by decide)) out
+  unfold out at hlo hhi
   simp only [splitDigits, Packed.Bits.splitDigits, h.1, List.length_map]
   exact ⟨Prod.ext hlo.1 hhi.1,
-    Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h.2 hlo.2) hhi.2)
-      (Nat.mul_le_mul_left _ (transfer_le hu))) (control_le hu)⟩
+    Nat.add_le_add (Nat.add_le_add (by have := h.2; have := hlo.2; have := hhi.2; omega)
+      (Nat.mul_le_mul_left _ (transfer_le (piece_le hu)))) (control_le hu)⟩
 
 /-- Read one target column for the entire level. Both children of
 every node reuse it, with opposite bits in the distinguished row. -/
@@ -94,7 +95,7 @@ theorem scanLegs_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     Refines (List.map (encode s)) (scanLegs W s I D A T r L n)
       (Packed.Bits.scanLegs (uniform U) D (A.map BinaryColumn.decode) T r L n) := by
   have h := scanNodes_refines hd hu A T r L
-  have ht := transfer_le hu
+  have ht := transfer_le (piece_le hu)
   have hf := map_refines (pack s) (encode s) (fun x => (entry s x,transfer W s+transfer W s))
     (fun y => (zeroEntry y,U+U))
     ((Packed.Bits.scanNodes (uniform U) D (A.map BinaryColumn.decode) T r L).1.take n)

@@ -33,7 +33,8 @@ theorem enabled_eq (A : List (BinaryColumn m)) (j : Nat) :
 def control (W I : Nat) : Nat := 2*W + 4*I + 8
 
 theorem control_le (hu : units W s m I ≤ U) : control W I ≤ U := by
-  unfold units at hu
+  have hu := piece_le hu
+  unfold piece at hu
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at hu
   unfold control
   omega
@@ -50,11 +51,11 @@ theorem step_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
       (Packed.meterPick (uniform U) D (A.map BinaryColumn.decode) (Packed.Bits.read T j) j X) := by
   have h := prepare_refines hd hu (enabled A j) X
   rw [enabled_eq] at h
-  have hp := pickTable_refines hd hu _ (read_le T j)
+  have hp := pickTable_refines (s := s) hd U I _ (read_le T j)
     (meterPrepare (uniform U) D (active (A.map BinaryColumn.decode) j) X).1
   simp only [step, Packed.meterPick, h.1, List.length_map]
-  exact ⟨hp.1, Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h.2 hp.2)
-    (Nat.mul_le_mul_left _ (transfer_le hu))) (control_le hu)⟩
+  exact ⟨hp.1, Nat.add_le_add (Nat.add_le_add ((by have := h.2; have := hp.2; omega))
+    (Nat.mul_le_mul_left _ (transfer_le (piece_le hu)))) (control_le hu)⟩
 
 def scanDigits (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer)
     (L : Nat) : TableBits × Nat :=
@@ -94,6 +95,6 @@ theorem scanValue_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
       (Packed.Bits.scanValue (uniform U) D (A.map BinaryColumn.decode) T L) := by
   have h := scanDigits_refines hd hu A T L
   simp only [scanValue, Packed.Bits.scanValue, h.1]
-  exact ⟨entry_pack .., Nat.add_le_add h.2 (transfer_le hu)⟩
+  exact ⟨entry_pack .., Nat.add_le_add h.2 (transfer_le (piece_le hu))⟩
 
 end HookLean.BitModel.Index

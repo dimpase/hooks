@@ -46,7 +46,7 @@ theorem unsigned_refines (hf : Contract f price) (k : Nat) (hk : 0 < k) (n : Nat
   obtain ⟨he,hc⟩ := leaves_spec (temp_space hk hm)
     (units_leaf_length (n:=n) hm hN) A b (bits n)
   have h := root_refines hf k n (Products.box (8*k^2) m)
-    (Products.box_injective _ _ (StateBound.width_pos hk)) (A.map BinaryColumn.decode) b z
+    (Products.box_injective _ _ (StateBound.width_pos hk)) (A.map BinaryColumn.decode) b z rfl
     (by rw [List.length_map]; unfold OutputBound.rate; omega)
   rw [List.length_map] at h
   dsimp only [unsigned,unsignedAt,Refines]
