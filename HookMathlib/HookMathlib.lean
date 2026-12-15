@@ -6,6 +6,9 @@ import HookMathlib.BinaryAlgorithm
 import HookMathlib.BinaryOptimal
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
+import HookMathlib.CornerFormula
+import HookMathlib.CornerLR
+import HookMathlib.CornerSubsets
 import HookMathlib.Correctness
 import HookMathlib.Cubic
 import HookMathlib.DoubleExample

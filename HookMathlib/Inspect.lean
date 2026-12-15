@@ -96,6 +96,10 @@ open HookLean
 -- Sections 7 to 10, Theorems 1.3 and 1.4 and Proposition 1.6
 #check Young.hookPair_lr
 #check Young.hookPair_skew
+#check Young.count_corner_subsets
+#check Young.lr_row_column
+#check Young.corner_one
+#check Young.corner_two
 #check Young.hook_flow
 #check Young.hook_flow_self
 #check Young.hook_flow_series
