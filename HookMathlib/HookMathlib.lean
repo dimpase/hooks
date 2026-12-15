@@ -1,6 +1,7 @@
 import HookLean
 import HookMathlib.Algorithm
 import HookMathlib.Appendix
+import HookMathlib.ArrayRecovery
 import HookMathlib.BinaryAlgorithm
 import HookMathlib.BinaryOptimal
 import HookMathlib.CharacterRow
