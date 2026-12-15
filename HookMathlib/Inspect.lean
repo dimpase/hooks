@@ -46,10 +46,16 @@ open HookLean
 #print BinaryWord.Contract
 #print BinaryWord.FastMultiplier
 #check BinaryWord.schoolbook_contract
+#check BinaryWord.unsigned_prefix
+#print BitMachine.Machine.Multiplies
+#print BitMachine.Machine.Fast
+#check BitMachine.Machine.Fast.contract
 #check Young.binary_schoolbook
 #check Young.input_size
 #check Young.bits_eq_clog
 #check Young.binary_algorithm
+#check Young.binary_machine_correct
+#check Young.binary_machine_algorithm
 #check TwoRow.kronecker_shape
 #check Young.binary_single_lower
 #check Young.binary_list_optimal
@@ -113,5 +119,6 @@ open HookLean
 
 #print axioms Young.signed_array_formula
 #print axioms Young.binary_algorithm
+#print axioms Young.binary_machine_algorithm
 #print axioms Young.quartic_equality
 #print axioms Appendix.cubic

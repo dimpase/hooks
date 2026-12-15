@@ -24,6 +24,7 @@ import HookMathlib.Integral
 import HookMathlib.LossMiddle
 import HookMathlib.LossShift
 import HookMathlib.LossStars
+import HookMathlib.MachineAlgorithm
 import HookMathlib.Main
 import HookMathlib.Maximum
 import HookMathlib.Multiplicity

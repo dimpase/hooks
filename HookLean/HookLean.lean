@@ -13,6 +13,7 @@ import HookLean.Factorial
 import HookLean.Grid
 import HookLean.Input
 import HookLean.JacobiTrudi
+import HookLean.MachineMultiply
 import HookLean.Orders
 import HookLean.Output
 import HookLean.OutputBound

@@ -147,6 +147,17 @@ correctness contract with price $20s^2$. Hence `Young.binary_schoolbook`
 also establishes the balanced algorithm's correctness with a concrete
 multiplier. The project does not implement a quasilinear multiplier.
 
+[`Young.binary_machine_algorithm`](HookMathlib/HookMathlib/MachineAlgorithm.lean)
+gives the same three bounds with the paper's ceiling logarithms. Its
+[scalar hypothesis](HookLean/HookLean/MachineMultiply.lean) is about the
+ordinary unsigned product of two $s$-bit natural numbers in at most
+$C s b(s)$ transitions of one [deterministic multitape machine](HookLean/HookLean/BitMachine.lean).
+Every transition reads and writes one symbol per tape and moves each
+head by at most one cell. The [low-half proof](HookLean/HookLean/UnsignedProduct.lean)
+shows why no extra sign assumptions are needed. The machine is an
+explicit parameter only for multiplication. The rest of the algorithm
+continues to use indexed storage.
+
 The [indexed bit model](HookLean/HookLean/BitModel.lean) assigns prices to
 binary string and indexed table operations. It includes [input normalisation](HookLean/HookLean/Input.lean),
 [permutation plans](HookLean/HookLean/PlanWork.lean), [address widths, transfers and guards](HookLean/HookLean/SystemPrices.lean),
