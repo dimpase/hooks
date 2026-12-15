@@ -52,11 +52,11 @@ private theorem combine_spec (hf : Contract f price) (U s a b : Nat)
 /-- The stored computation, including explicit loops over the summands
 inside each combine step. A leaf receives the signed representation of
 an entry from the digit scan. Its parent pays for the interface. -/
-def chain (f : Multiplier) (q U N : Nat) (ms : List Packed.Matrix) : Matrix × Nat :=
+def chain (f : Multiplier) (q U N : Nat) (ms : List Matrix) : Matrix × Nat :=
   if _h : ms.length ≤ 1 then
     match ms with
     | [] => (#[],0)
-    | M::_ => (store (precision N 1) (Packed.decode q M),0)
+    | M::_ => (M,0)
   else
     let t := ms.length
     let k := t/2
@@ -75,7 +75,7 @@ theorem chain_spec (hf : Contract f price) (U : Nat)
     (c : Fin q → Carry.Vec m) (hc : Function.Injective c)
     (A : List (Carry.Column m)) (b : Carry.Vec m) (ts : List Nat) (ht : 0 < ts.length) :
     let ds := ts.map (digitMatrix c A b)
-    let y := chain f q U A.length (ds.map Packed.encode)
+    let y := chain f q U A.length (ds.map (store (A.length+2)))
     y.1 = store (precision A.length ts.length) (block c A b ts) ∧
       y.2 ≤ (compute (tariff price U) A.length ds).2 := by
   by_cases hs : ts.length ≤ 1
@@ -86,7 +86,7 @@ theorem chain_spec (hf : Contract f price) (U : Nat)
       rw [compute, dite_eq_left (by simp)] at he
       simp only [List.map_cons,List.map_nil,block,← he,List.length_cons,List.length_nil]
       rw [chain, dite_eq_left (by simp)]
-      simp only [Packed.decode_encode]
+      simp only [precision,Nat.zero_add,Nat.mul_one]
       exact ⟨rfl,Nat.zero_le _⟩
     | _::_::_ => simp at hs
   · let k := ts.length/2
@@ -116,10 +116,10 @@ def product (f : Multiplier) (U : Nat) : Packed.Routine := fun q N ms =>
   if ms.length ≤ 1 then
     (ms.headD (Packed.encode (fun i : Fin q => basis i)),0)
   else
-    let p := chain f q U N ms
+    let p := chain f q U N (ms.map (store (N+2) ∘ Packed.decode q))
     (unpack q p.1,p.2)
 
-private theorem compute_mono {p p' : Nat → Nat} (h : ∀ u, p u ≤ p' u)
+theorem compute_mono {p p' : Nat → Nat} (h : ∀ u, p u ≤ p' u)
     (N : Nat) (ms : List (Mat q)) :
     (compute p N ms).2 ≤ (compute p' N ms).2 := by
   fun_induction compute p N ms with
@@ -143,6 +143,11 @@ theorem product_refines (hf : Contract f price) (U L : Nat) {p : Nat → Nat}
     have hw := block_width c hc A b _ ht
     have hd : (matrices c A b L).length = L := by simp [matrices]
     rw [product,ite_eq_right (by simpa only [List.length_map,hd] using hl)]
+    have hc' : ((matrices c A b L).map Packed.encode).map
+          (store (A.length+2) ∘ Packed.decode q) =
+          (matrices c A b L).map (store (A.length+2)) := by
+      simp only [List.map_map,Function.comp_def,Packed.decode_encode]
+    simp only [hc']
     simp only [Prod.map,id_eq,compute_result,matrices,he,unpack_store hw]
     exact ⟨rfl,Nat.le_trans hu (compute_mono hp _ _)⟩
 

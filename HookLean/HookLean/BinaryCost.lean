@@ -14,12 +14,12 @@ logarithmic factor. Only the scalar multiplication is a parameter.
 namespace HookLean.BitModel
 open TreeWork BinaryWord Packed Paired
 
-def binaryFast (f : Multiplier) (k : Nat) (hk : 0 < k) (a b c : Bits.Axis) (n : Nat) :=
+def packedFast (f : Multiplier) (k : Nat) (hk : 0 < k) (a b c : Bits.Axis) (n : Nat) :=
   fastBinary (product f (leafWord k n)) k hk a b c n
 
-theorem binaryFast_refines {f : Multiplier} {price : Nat → Nat} (hf : Contract f price)
+theorem packedFast_refines {f : Multiplier} {price : Nat → Nat} (hf : Contract f price)
     (k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) :
-    let x := binaryFast f k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
+    let x := packedFast f k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
       (Bits.encodeAxis (bits n) c) n
     let y := fast (tariff price (leafWord k n)) k hk a b c n
     x.1 = y.1 ∧ x.2 ≤ y.2 :=
@@ -27,12 +27,12 @@ theorem binaryFast_refines {f : Multiplier} {price : Nat → Nat} (hf : Contract
 
 /-- Each matrix is built by a single scan per column. Both the output
 value and this identity are independent of the chosen price bound. -/
-theorem binaryFast_result {f : Multiplier} {price : Nat → Nat} (hf : Contract f price)
+theorem packedFast_result {f : Multiplier} {price : Nat → Nat} (hf : Contract f price)
     (k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) :
-    (binaryFast f k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
+    (packedFast f k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
       (Bits.encodeAxis (bits n) c) n).1 =
       sumPlans a b c (fun x y z => StateBound.matrixTerm k hk x y z n) :=
-  (binaryFast_refines hf k hk a b c n).1.trans (fast_result ..)
+  (packedFast_refines hf k hk a b c n).1.trans (fast_result ..)
 
 def binaryRate (C k : Nat) := C + (11 + base k) + base k
 
@@ -52,12 +52,12 @@ theorem binary_tariff (C k n : Nat) :
 
 def binaryFactor (C k : Nat) := fastFactor (binaryRate C k) k
 
-theorem binaryFast_le {f : Multiplier} {C : Nat} (hf : FastMultiplier f C)
+theorem packedFast_le {f : Multiplier} {C : Nat} (hf : FastMultiplier f C)
     (k : Nat) (hk : 0 < k) (a b c : Axis) (hd : a.length ≤ k) (he : b.length ≤ k)
     (h₃ : c.length ≤ k) (n : Nat) :
-    (binaryFast f k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
+    (packedFast f k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
       (Bits.encodeAxis (bits n) c) n).2 ≤ binaryFactor C k * treeLength n :=
-  Nat.le_trans (binaryFast_refines hf k hk a b c n).2
+  Nat.le_trans (packedFast_refines hf k hk a b c n).2
     (fast_le_at _ _ k hk a b c hd he h₃ n (binary_tariff C k n))
 
 theorem binary_rank (C : Nat) : RankBound (binaryFactor C) := by
