@@ -6,6 +6,7 @@ import HookMathlib.Correctness
 import HookMathlib.ExpansionJT
 import HookMathlib.Frobenius
 import HookMathlib.Growth
+import HookMathlib.GrowthKronecker
 import HookMathlib.HookFormula
 import HookMathlib.HookPolynomial
 import HookMathlib.Index
@@ -19,6 +20,8 @@ import HookMathlib.QuasiBasic
 import HookMathlib.Rank
 import HookMathlib.Restriction
 import HookMathlib.RestrictionDefs
+import HookMathlib.RestrictionFlows
+import HookMathlib.RowDP
 import HookMathlib.S3
 import HookMathlib.Standard
 import HookMathlib.Stored
