@@ -51,6 +51,7 @@ open HookLean
 #print BitMachine.Machine.Fast
 #check BitMachine.Machine.Fast.contract
 #check Young.binary_schoolbook
+#check Young.binary_schoolbook_algorithm
 #check Young.input_size
 #check Young.bits_eq_clog
 #check Young.binary_algorithm

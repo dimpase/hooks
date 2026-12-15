@@ -39,6 +39,7 @@ import HookMathlib.RestrictionDefs
 import HookMathlib.RestrictionFlows
 import HookMathlib.RowDP
 import HookMathlib.S3
+import HookMathlib.Schoolbook
 import HookMathlib.Semigroup
 import HookMathlib.SparseChecks
 import HookMathlib.SparseCorrectness

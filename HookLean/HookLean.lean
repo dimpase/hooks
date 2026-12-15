@@ -21,6 +21,7 @@ import HookLean.PackedBitList
 import HookLean.Paired
 import HookLean.Products
 import HookLean.ProofAudit
+import HookLean.QuadraticCost
 import HookLean.RankFactor
 import HookLean.SampleBound
 import HookLean.SparseInput

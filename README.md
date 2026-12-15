@@ -143,9 +143,12 @@ The [multiplication contract](HookLean/HookLean/BinaryMultiply.lean)
 requires the low $s$ bits of the signed product for every $s>0$ at a
 charge of at most $C s b(s)$. It is an explicit hypothesis of the
 faster estimate. A verified shift-and-add multiplier satisfies the
-correctness contract with price $20s^2$. Hence `Young.binary_schoolbook`
-also establishes the balanced algorithm's correctness with a concrete
-multiplier. The project does not implement a quasilinear multiplier.
+correctness contract with price $20s^2$. For this concrete multiplier,
+[`Young.binary_schoolbook_algorithm`](HookMathlib/HookMathlib/Schoolbook.lean)
+proves correctness and an unconditional $K L^2$ charge bound for the
+balanced algorithm. The [sum of squared block lengths](HookLean/HookLean/QuadraticTree.lean)
+is at most $3L^2$, including odd splits. The project does not implement
+a quasilinear multiplier.
 
 [`Young.binary_machine_algorithm`](HookMathlib/HookMathlib/MachineAlgorithm.lean)
 gives the same three bounds with the paper's ceiling logarithms. Its
