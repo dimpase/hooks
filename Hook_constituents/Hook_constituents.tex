@@ -33,7 +33,7 @@
 \renewbibmacro*{in:}{\ifentrytype{article}{}{\printtext{\bibstring{in}\intitlepunct}}}
 \usepackage[colorlinks,linkcolor=ink,citecolor=teal,urlcolor=teal]{hyperref}
 \hypersetup{pdftitle={Kronecker coefficients for partitions of bounded Durfee rank},
- pdfauthor={Nicholas Coleman and Dima Pasechnik},
+ pdfauthor={Nicholas Coleman and Dmitrii V. Pasechnik},
  pdfkeywords={Kronecker coefficients, Durfee rank, fixed-parameter tractability, double hooks}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\scshape Coleman and Pasechnik}
@@ -71,10 +71,13 @@
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\LARGE\bfseries Kronecker coefficients for partitions\\[2pt]of bounded Durfee rank\par}
+{\LARGE\bfseries Kronecker coefficients for partitions of bounded Durfee rank\par}
 \vspace{10pt}
-{\large \href{mailto:ncole.gresearch@gmail.com}{\color{black}Nicholas Coleman}
- \qquad Dima Pasechnik\par}
+{\large \href{mailto:ncole.gresearch@gmail.com}{%\color{black}
+Nicholas Coleman}\footnote{SelfAdjoint LLC}
+ \qquad \href{mailto:dima@pasechnik.info}{Dmitrii V. Pasechnik}\footnote{Northwestern University, Evanston IL, USA. Support by OpenAI in form of an Academic Researcher ChatGPT licence is gratefully acknowledged.}
+ \par
+ and \href{https://openai.com/index/gpt-6-astra/}{GPT-6 Astra model, OpenAI}}
 \end{center}
 
 \begin{abstract}
@@ -901,7 +904,7 @@ and one. The final sums over the $d!e!$ permutation pairs also fit
 within $\K nL$ bit operations.
 \end{proof}
 
-\paragraph{Computational checks.}
+\paragraph{Computational and formalisation checks.}
 We compared the digit recurrence and the shared calculation for hooks
 with character inner products computed by the Murnaghan--Nakayama rule
 \cite[Thm.~2.4.7]{JK}. Through size seven they agreed on all $1\,100$
@@ -912,7 +915,13 @@ checked the formula in Section~\ref{sec:context} at $s=2^{128}+3$
 by balanced products and at $s=2^{1000}+3$ by the digit recurrence.
 The latter gave $g(\rho,\rho,\rho)=2^{999}+2$. The programs use exact
 integer arithmetic and test the identities independently of the
-asymptotic multiplication bound.
+asymptotic multiplication bound.\\
+We created a based on TauCeti Lean library \cite{tauceti}
+formalisation of the proof.\\
+All the relevant code and data may be found in the 
+\href{https://github.com/dimpase/hooks/tree/tau-ceti}{GitHub repository}.
+
+
 
 \section{Consequences of the array formula}\label{sec:families}
 \subsection{The rank of a constituent}
