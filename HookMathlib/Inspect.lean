@@ -81,6 +81,8 @@ open HookLean
 #check Young.binary_schoolbook_algorithm
 #check Young.input_size
 #check Young.bits_eq_clog
+#check Young.binary_single_boxes
+#check Young.binary_hooks_boxes
 #check Young.binary_algorithm
 #check Young.binary_machine_correct
 #check Young.binary_machine_algorithm
@@ -176,6 +178,8 @@ open HookLean
 #check Sparse.large_examples
 
 #print axioms Young.signed_array_formula
+#print axioms Young.binary_single_boxes
+#print axioms Young.binary_hooks_boxes
 #print axioms Young.binary_algorithm
 #print axioms Young.binary_machine_algorithm
 #print axioms Young.quartic_equality

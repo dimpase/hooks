@@ -66,9 +66,11 @@ theorem meterSignedTerm_le (k : Nat) (hk : 0 < k) (n : Nat) (t : PlanTriple)
   exact Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.add_le_add_left
     (Nat.mul_le_mul_left _ (p.parent_mono (StateBound.column_count _ _ _ _ hd he hf))) _) _)
 
-theorem meterSignedFormula_le (k : Nat) (hk : 0 < k) (a b c : Axis)
+theorem meterSignedFormula_boxes (k : Nat) (hk : 0 < k) (a b c : Axis)
     (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat) :
-    (meterSignedFormula p k a b c n).2 ≤ rankFactor k * p.single k n := by
+    (meterSignedFormula p k a b c n).2 ≤
+      fact a.length * fact b.length * fact c.length *
+        (2*(8*k^2))^(2*(a.length+b.length+c.length)) * p.single k n := by
   let ts := pairs (plans a) (pairs (plans b) (plans c))
   let M := (2*(8*k^2))^(2*(a.length+b.length+c.length))
   have h : ∀ t ∈ ts, (meterSignedTerm p k n t).2 ≤ M * p.single k n := by
@@ -82,6 +84,12 @@ theorem meterSignedFormula_le (k : Nat) (hk : 0 < k) (a b c : Axis)
     simpa only [da, db, dc] using h
   refine Nat.le_trans (meterMap_le _ ts _ h) ?_
   rw [← Nat.mul_assoc, show ts.length = _ from triple_count a b c]
+  exact Nat.le_refl _
+
+theorem meterSignedFormula_le (k : Nat) (hk : 0 < k) (a b c : Axis)
+    (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat) :
+    (meterSignedFormula p k a b c n).2 ≤ rankFactor k * p.single k n := by
+  apply Nat.le_trans (meterSignedFormula_boxes p k hk a b c hd he hf n)
   exact Nat.mul_le_mul_right _ (StateBound.temporary_rank_factor _ _ _ _ hk hd he hf)
 
 /-! ### All hooks for the last partition -/
@@ -161,9 +169,10 @@ theorem meterBatch_le (k n : Nat) (ts : List PlanPair) (B : Nat)
     exact Nat.add_le_add (ih (fun x hx => h x (List.mem_cons_of_mem _ hx)))
       (h t List.mem_cons_self _)
 
-theorem meterAllHooks_le (k : Nat) (hk : 0 < k) (a b : Axis)
+theorem meterAllHooks_boxes (k : Nat) (hk : 0 < k) (a b : Axis)
     (hd : a.length ≤ k) (he : b.length ≤ k) (n : Nat) :
-    (meterAllHooks p k a b n).2 ≤ n*p.emit + rankFactor k * p.row k n := by
+    (meterAllHooks p k a b n).2 ≤ n*p.emit +
+      fact a.length * fact b.length * (2*(8*k^2))^(2*(a.length+b.length+1)) * p.row k n := by
   let ts := pairs (plans a) (plans b)
   let M := (2*(8*k^2))^(2*(a.length+b.length+1))
   have h : ∀ t ∈ ts, ∀ acc, (meterAddRow p k n t acc).2 ≤ M * p.row k n := by
@@ -176,6 +185,13 @@ theorem meterAllHooks_le (k : Nat) (hk : 0 < k) (a b : Axis)
   refine Nat.le_trans (meterBatch_le p k n ts _ h) (Nat.add_le_add_left ?_ _)
   rw [← Nat.mul_assoc, show ts.length = _ from pairs_length (plans a) (plans b),
     plans_length, plans_length]
+  exact Nat.le_refl _
+
+theorem meterAllHooks_le (k : Nat) (hk : 0 < k) (a b : Axis)
+    (hd : a.length ≤ k) (he : b.length ≤ k) (n : Nat) :
+    (meterAllHooks p k a b n).2 ≤ n*p.emit + rankFactor k * p.row k n := by
+  apply Nat.le_trans (meterAllHooks_boxes p k hk a b hd he n)
+  apply Nat.add_le_add_left
   have hr := StateBound.temporary_rank_factor a.length b.length 1 k hk hd he hk
   rw [show fact 1 = 1 by rfl, Nat.mul_one] at hr
   exact Nat.mul_le_mul_right _ hr

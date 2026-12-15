@@ -161,6 +161,16 @@ all sizes and rank bounds for a fixed multiplication constant $C$.
 | `Binary.fast f` | $K L b(L)^2$ | Balanced products with `BinaryWord.FastMultiplier f C` |
 | `Binary.hooks` | $K n L$ | Shared digit prefixes, signed additions and subtractions |
 
+The [explicit state bounds](HookMathlib/HookMathlib/BoxAlgorithm.lean)
+retain the actual ranks $d,e,f$. Write $B(k)=2^{36}k^{10}$. Including
+normalisation and output, `Young.binary_single_boxes` bounds the charge by
+
+$$d!e!f!\,(16k^2)^{2(d+e+f)} B(k) L^2.$$
+
+For the entire list, `Young.binary_hooks_boxes` gives
+
+$$d!e!\,(16k^2)^{2(d+e+1)} B(k) nL.$$
+
 The [multiplication contract](HookLean/HookLean/BinaryMultiply.lean)
 requires the low $s$ bits of the signed product for every $s>0$ at a
 charge of at most $C s b(s)$. It is an explicit hypothesis of the

@@ -4,6 +4,7 @@ import HookLean.BinaryCost
 import HookLean.BinaryFast
 import HookLean.BinaryInterface
 import HookLean.BinaryLimits
+import HookLean.BoxCost
 import HookLean.Carry
 import HookLean.CarryExample
 import HookLean.ClassBound

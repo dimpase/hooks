@@ -178,13 +178,19 @@ def budget (k : Nat) := axisCost k + axisCost k + axisCost k + 3 + 3 + maxCompil
 def setup (a b c : Axis) : Nat :=
   (triples a b c).2 + (triples a b c).1.length * compileCost a.length b.length c.length
 
-theorem setup_le (a b c : Axis) {k : Nat} (hk : 0 < k)
+theorem setup_plans (a b c : Axis) {k : Nat}
     (ha : a.length ≤ k) (hb : b.length ≤ k) (hc : c.length ≤ k) :
-    setup a b c ≤ k^(3*k) * budget k := by
+    setup a b c ≤ fact a.length * fact b.length * fact c.length * budget k := by
   rw [setup, triples_result, triple_count]
   apply Nat.le_trans (Nat.add_le_add (triples_le a b c ha hb hc)
     (Nat.mul_le_mul_left _ (compile_le _ _ _ _ ha hb hc)))
   rw [← Nat.mul_add]
+  exact Nat.le_refl _
+
+theorem setup_le (a b c : Axis) {k : Nat} (hk : 0 < k)
+    (ha : a.length ≤ k) (hb : b.length ≤ k) (hc : c.length ≤ k) :
+    setup a b c ≤ k^(3*k) * budget k := by
+  apply Nat.le_trans (setup_plans a b c ha hb hc)
   exact Nat.mul_le_mul_right _ (StateBound.factorial_bound _ _ _ k hk ha hb hc)
 
 def doubles (a b : Axis) : List PlanPair × Nat :=
@@ -199,22 +205,28 @@ theorem doubles_result (a b : Axis) : (doubles a b).1 = pairs (plans a) (plans b
 def hookSetup (a b : Axis) : Nat :=
   (doubles a b).2 + (doubles a b).1.length * compileCost a.length b.length 1
 
-theorem hookSetup_le (a b : Axis) {k : Nat} (hk : 0 < k)
+theorem hookSetup_plans (a b : Axis) {k : Nat} (hk : 0 < k)
     (ha : a.length ≤ k) (hb : b.length ≤ k) :
-    hookSetup a b ≤ k^(3*k) * budget k := by
+    hookSetup a b ≤ fact a.length * fact b.length * budget k := by
   have hpair := cross_le (plans a) (plans b) (by rw [plans_length]; exact fact_pos b.length)
   rw [plans_length, plans_length] at hpair
   have h₁ := Nat.le_trans (enumerate_le a ha)
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (fact_pos b.length)))
   have h₂ := Nat.le_trans (enumerate_le b hb)
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (fact_pos a.length)))
-  have hf := StateBound.factorial_bound _ _ 1 k hk ha hb hk
-  rw [show fact 1 = 1 by rfl, Nat.mul_one] at hf
   rw [hookSetup, doubles_result, pairs_length, plans_length, plans_length]
   simp only [doubles, enumerate_result]
   apply Nat.le_trans (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h₁ h₂) hpair)
     (Nat.mul_le_mul_left _ (compile_le _ _ _ _ ha hb hk)))
   rw [← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add]
-  exact Nat.mul_le_mul hf (by unfold budget; omega)
+  exact Nat.mul_le_mul_left _ (by unfold budget; omega)
+
+theorem hookSetup_le (a b : Axis) {k : Nat} (hk : 0 < k)
+    (ha : a.length ≤ k) (hb : b.length ≤ k) :
+    hookSetup a b ≤ k^(3*k) * budget k := by
+  have hf := StateBound.factorial_bound _ _ 1 k hk ha hb hk
+  rw [show fact 1 = 1 by rfl, Nat.mul_one] at hf
+  apply Nat.le_trans (hookSetup_plans a b hk ha hb)
+  exact Nat.mul_le_mul_right _ hf
 
 end HookLean.PlanWork
