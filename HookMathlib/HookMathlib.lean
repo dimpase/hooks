@@ -43,6 +43,7 @@ import HookMathlib.MatrixExample
 import HookMathlib.Maximum
 import HookMathlib.Multiplicity
 import HookMathlib.NaturalArrays
+import HookMathlib.NaturalSolutions
 import HookMathlib.Orthogonality
 import HookMathlib.OutputOptimal
 import HookMathlib.PaperExamples

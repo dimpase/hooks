@@ -57,6 +57,21 @@ open HookLean
 #check Young.signed_array_natural
 #check Young.naturalAssignment
 #check Young.naturalAssignment_weight
+#print Young.Arrays.NaturalSolution
+#check Young.Arrays.NaturalSolution.slack_eq
+#check Young.Arrays.NaturalSolution.ext
+#check Young.Arrays.naturalRecords
+#check Young.Arrays.naturalRecords_weight
+#check Young.Arrays.naturalWords
+#check Young.Arrays.naturalWords_x
+#check Young.Arrays.naturalWords_slack
+#check Young.Arrays.naturalWords_weight
+#check Young.fixedSolution
+#check Young.fixedSolution_x
+#check Young.fixedSolution_weight
+#check Young.signed_paired_natural
+#check Young.kronecker_paired_natural
+#check Young.fixed_carry_natural
 #check Young.Arrays.sign_card
 #check Young.listAssignment
 #check Young.listAssignment_weight
@@ -275,6 +290,8 @@ open HookLean
 #print axioms Young.kronecker_invariants
 #print axioms Young.cell_invariants
 #print axioms Young.signed_array_natural
+#print axioms Young.signed_paired_natural
+#print axioms Young.kronecker_paired_natural
 #print axioms Young.naturalAssignment_weight
 #print axioms Young.signed_array_lists
 #print axioms Young.listAssignment_weight

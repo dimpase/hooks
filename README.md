@@ -138,13 +138,20 @@ $$
   representation used to count the orbits keeps every admissible array.
   The equivalence `naturalAssignment` and its sign theorem apply directly
   to these natural-number arrays.
+* [`signed_paired_natural`](HookMathlib/HookMathlib/NaturalSolutions.lean)
+  gives Lemma 3.2 with natural numbers for all cells and slacks. For
+  fixed permutations, the two equations for each pair of planes determine
+  both the even margin and its slack. The bijection `fixedSolution`
+  preserves the entries and the full sign by `fixedSolution_x` and
+  `fixedSolution_weight`. The theorem `kronecker_paired_natural` sums
+  over all three permutations, including for the empty diagrams.
 * [`listAssignment`](HookMathlib/HookMathlib/ListAssignments.lean) pairs
   each admissible array and its three lists with a triple of permutations
   and an assignment satisfying the binary equations, for any positive
   width $L$ with $n<2^L$. The theorem `listAssignment_weight` checks the
   sign of every pair. In the same file, `signed_fixed_permutations` gives
-  Lemma 3.2, and `kronecker_permutation_carry` gives the digit recurrence
-  summed over the three permutation groups for $n>0$.
+  the binary form of Lemma 3.2, and `kronecker_permutation_carry` gives
+  the digit recurrence summed over the three permutation groups for $n>0$.
 * [`arraySum_lists`](HookMathlib/HookMathlib/ListFormula.lean) equates
   the sum in the algorithm's enumeration order with the displayed sum,
   keeping multiplicities when distinct lists give the same character.
