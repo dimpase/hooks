@@ -28,7 +28,8 @@ private theorem sum_ite_count {I : Type} [Fintype I] (P : I → Prop)
   rw [sum_ite_subtype P (fun _ => z)]
   simp [mul_comm, Nat.card_eq_fintype_card]
 
-private theorem count_eq_card {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
+/-- The count of admissible arrays is independent of the decision procedure. -/
+theorem count_eq_card {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
     (n : ℕ) (s : I → Bool) (t : J → Bool) (u : K → Bool)
     (r : I → ℕ) (v : J → ℕ) (w : K → ℕ) :
     count n s t u r v w = Nat.card (Subtype (Admissible (n := n) s t u r v w)) :=

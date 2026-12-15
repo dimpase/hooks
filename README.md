@@ -4,7 +4,7 @@ This repository contains the [manuscript](Hook_constituents/Hook_constituents.te
 by Nicholas Coleman and Dima Pasechnik, its [computational checks](Hook_constituents/README.md),
 and a Lean 4 formalisation. Start with the [index of theorem statements](HookMathlib/Inspect.lean).
 
-The proof of [Proposition 3.1](HookMathlib/HookMathlib/Correctness.lean)
+The proof of [Proposition 3.1](HookMathlib/HookMathlib/ListFormula.lean)
 identifies the signed array sum with the dimension of a space of maps
 between **complex Specht modules**. The [binary algorithms of Theorem 1.1](HookMathlib/HookMathlib/BinaryAlgorithm.lean)
 compute that dimension and the full hook list. Correctness is unconditional.
@@ -92,6 +92,34 @@ All names below are relative to `HookLean`. The definition
 $\dim_{\mathbb C}\operatorname{Hom}_{S_n}(S^\xi,S^\mu\otimes S^\nu)$.
 The partitions have type `Nat.Partition n`. Their ranks and Frobenius
 coordinates come from their Young diagrams.
+
+For a direct comparison with the paper, start with
+[`Young.signed_array_lists`](HookMathlib/HookMathlib/ListFormula.lean).
+It states
+
+$$
+g(\mu,\nu,\xi)=\sum_R\sum_S\sum_T
+\varepsilon_R\varepsilon_S\varepsilon_T N(R,S,T).
+$$
+
+* [`MarginList`](HookMathlib/HookMathlib/MarginLists.lean) retains the
+  permutation $\sigma$ of the legs and the sizes $0\le k_i\le q_{\sigma(i)}$
+  of the sign blocks. For rank $d$, `marginList_card` counts exactly
+  $d!\prod_i(q_i+1)$ lists. In the same file, `specht_lists` is the
+  character expansion in induced modules $X_R$ and `list_orbit_count`
+  gives the factor $n!N(R,S,T)$ in the triple character sum.
+* [`listAssignment`](HookMathlib/HookMathlib/ListAssignments.lean) pairs
+  each admissible array and its three lists with a triple of permutations
+  and an assignment satisfying the binary equations, for any positive
+  width $L$ with $n<2^L$. The theorem `listAssignment_weight` checks the
+  sign of every pair. In the same file, `signed_fixed_permutations` gives
+  Lemma 3.2, and `kronecker_permutation_carry` gives the digit recurrence
+  summed over the three permutation groups for $n>0$.
+* [`arraySum_lists`](HookMathlib/HookMathlib/ListFormula.lean) equates
+  the sum in the algorithm's enumeration order with the displayed sum,
+  keeping multiplicities when distinct lists give the same character.
+
+The underlying proofs are organised as follows.
 
 1. **Signed Young expansion.** [`Young.ch_young`](HookMathlib/HookMathlib/YoungFrobenius.lean)
    proves the product formula for the Frobenius image of the signed

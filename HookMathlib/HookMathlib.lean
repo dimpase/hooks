@@ -27,11 +27,14 @@ import HookMathlib.HookPolynomial
 import HookMathlib.HookTriangle
 import HookMathlib.Index
 import HookMathlib.Integral
+import HookMathlib.ListAssignments
+import HookMathlib.ListFormula
 import HookMathlib.LossMiddle
 import HookMathlib.LossShift
 import HookMathlib.LossStars
 import HookMathlib.MachineAlgorithm
 import HookMathlib.Main
+import HookMathlib.MarginLists
 import HookMathlib.MatrixExample
 import HookMathlib.Maximum
 import HookMathlib.Multiplicity

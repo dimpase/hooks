@@ -30,6 +30,21 @@ open HookLean
 #check Young.signedYoung_multiplicity
 
 -- Signed characters and arrays, Proposition 3.1 and Lemma 3.2
+#print Young.MarginList
+#print Young.epsilon
+#print Young.listModule
+#print Young.arrayNumber
+#check Young.marginList_card
+#check Young.specht_lists
+#check Young.list_orbit_count
+#check Young.signed_array_lists
+#check Young.arraySum_lists
+#check Young.listAssignment
+#check Young.listAssignment_weight
+#check Young.signed_fixed_permutations
+#check Young.kronecker_assignments
+#check Young.fixed_carry
+#check Young.kronecker_permutation_carry
 #check Young.ch_young
 #check Young.specht_expansion
 #check Young.specht_induced_expansion
@@ -46,6 +61,8 @@ open HookLean
 #check Young.Arrays.enumeration_bound
 
 -- Theorem 1.1, from the digit recurrence to the binary interface
+#check Young.contribution_eq
+#check Young.signedFormula_correct
 #check Growth.signedFormula_all
 #check Young.matrix_correct
 #check Young.allHooks_correct
@@ -177,6 +194,9 @@ open HookLean
 #check Sparse.single_eq_jacobi_trudi
 #check Sparse.large_examples
 
+#print axioms Young.signed_array_lists
+#print axioms Young.listAssignment_weight
+#print axioms Young.kronecker_permutation_carry
 #print axioms Young.signed_array_formula
 #print axioms Young.binary_single_boxes
 #print axioms Young.binary_hooks_boxes
