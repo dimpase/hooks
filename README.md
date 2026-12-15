@@ -219,6 +219,10 @@ $nL/8$ bits for the list.
 | §10 example at size 64 | [`Young.example_64`](HookMathlib/HookMathlib/Equality.lean), [subdiagram counts](HookMathlib/HookMathlib/DoubleExample.lean) |
 | Propositions A.1 and A.2, Littlewood–Richardson coefficients and dimension ratios | [`Appendix.padding`, `cubic`](HookMathlib/HookMathlib/Appendix.lean), [padding asymptotic](HookMathlib/HookMathlib/AppendixEquivalent.lean), [cubic bounds](HookMathlib/HookMathlib/AppendixCubic.lean) |
 
+The worked examples include [all five matrices for the square of $(2,1)$](HookMathlib/HookMathlib/MatrixExample.lean),
+the [first-digit cancellation for any odd target](HookLean/HookLean/CarryExample.lean),
+and the [diagram, padding and tableau examples](HookMathlib/HookMathlib/PaperExamples.lean).
+
 The index lists the mathematical conclusions. Some proofs use different
 arguments from the manuscript. For example the rank-two strict inequality
 uses [integer flow counts](HookMathlib/HookMathlib/DoubleStrict.lean).

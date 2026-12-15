@@ -29,10 +29,12 @@ import HookMathlib.LossShift
 import HookMathlib.LossStars
 import HookMathlib.MachineAlgorithm
 import HookMathlib.Main
+import HookMathlib.MatrixExample
 import HookMathlib.Maximum
 import HookMathlib.Multiplicity
 import HookMathlib.Orthogonality
 import HookMathlib.OutputOptimal
+import HookMathlib.PaperExamples
 import HookMathlib.Partition
 import HookMathlib.Power
 import HookMathlib.QuasiBasic

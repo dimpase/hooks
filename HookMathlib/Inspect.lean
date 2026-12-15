@@ -132,6 +132,19 @@ open HookLean
 #check Appendix.cubic
 #check Appendix.cubic_theta
 
+-- Examples and figures
+#check Young.hooks_twoOne
+#check Hooks.Example.exhaustive
+#check Hooks.Example.statistics
+#check Hooks.Example.signed_sum
+#check Hooks.Example.hook_polynomial_twoOne
+#check Young.figure_one
+#check Carry.toy_scan
+#check Carry.toy_odd
+#check Appendix.rows_padded
+#check Appendix.padding_example
+#check Appendix.filling_example
+
 -- Separate algorithms and the calculator
 #check Symmetric.class_formula
 #check Symmetric.exact_and_bounded

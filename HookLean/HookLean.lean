@@ -5,6 +5,7 @@ import HookLean.BinaryFast
 import HookLean.BinaryInterface
 import HookLean.BinaryLimits
 import HookLean.Carry
+import HookLean.CarryExample
 import HookLean.ClassBound
 import HookLean.Columns
 import HookLean.Extraction
