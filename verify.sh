@@ -10,10 +10,14 @@ esac
 (
   cd HookLean
   lean --version
-  lake --no-cache build
+  lake --no-cache build HookLean carry
   lake --no-cache env lean Audit.lean
   lake --no-cache env lean Demo.lean
   test "$(lake --no-cache env lean --run Compute.lean 2,2 3,1 3,1)" = 1
+  test "$(.lake/build/bin/carry 2,2 3,1 3,1)" = 1
+  test "$(.lake/build/bin/carry --tree 1,0/1,0 3,1 3,1)" = 1
+  test "$(.lake/build/bin/carry 3,2,1 2,0/2,0)" = '[1, 2, 4, 4, 2, 1]'
+  echo 'Core proofs and calculator checks passed.'
 )
 if [[ "${1:-}" == --core ]]; then exit 0; fi
 

@@ -38,6 +38,7 @@ import HookMathlib.RestrictionFlows
 import HookMathlib.RowDP
 import HookMathlib.S3
 import HookMathlib.Semigroup
+import HookMathlib.SparseChecks
 import HookMathlib.SparseCorrectness
 import HookMathlib.Square
 import HookMathlib.Staircase
