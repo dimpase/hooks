@@ -12,9 +12,14 @@ import HookMathlib.HookFormula
 import HookMathlib.HookPolynomial
 import HookMathlib.Index
 import HookMathlib.Integral
+import HookMathlib.LossMiddle
+import HookMathlib.LossShift
+import HookMathlib.LossStars
 import HookMathlib.Main
+import HookMathlib.Maximum
 import HookMathlib.Multiplicity
 import HookMathlib.Orthogonality
+import HookMathlib.OutputOptimal
 import HookMathlib.Partition
 import HookMathlib.Power
 import HookMathlib.QuasiBasic
