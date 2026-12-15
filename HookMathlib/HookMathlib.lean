@@ -9,6 +9,7 @@ import HookMathlib.BoxAlgorithm
 import HookMathlib.Calculator
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
+import HookMathlib.CommonBasis
 import HookMathlib.CornerFormula
 import HookMathlib.CornerLR
 import HookMathlib.CornerSubsets
@@ -21,6 +22,7 @@ import HookMathlib.FlowLower
 import HookMathlib.FlowSeries
 import HookMathlib.FlowSeriesRational
 import HookMathlib.Frobenius
+import HookMathlib.GradedCharacter
 import HookMathlib.Growth
 import HookMathlib.GrowthKronecker
 import HookMathlib.HookFormula
@@ -65,12 +67,17 @@ import HookMathlib.Semigroup
 import HookMathlib.SparseChecks
 import HookMathlib.SparseCorrectness
 import HookMathlib.Square
+import HookMathlib.SquareModule
+import HookMathlib.SquareMultiplicity
+import HookMathlib.SquareTorus
+import HookMathlib.SquareWeights
 import HookMathlib.Staircase
 import HookMathlib.Standard
 import HookMathlib.Stored
 import HookMathlib.StreamAlgorithm
 import HookMathlib.StreamCosts
 import HookMathlib.ThreeHooks
+import HookMathlib.TraceWeights
 import HookMathlib.Transpose
 import HookMathlib.TwoRow
 import HookMathlib.WedgeBlocks

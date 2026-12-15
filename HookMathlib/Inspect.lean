@@ -216,6 +216,19 @@ open HookLean
 #check Young.Flow.card_upper
 #check Young.Flow.card_lower
 #check Young.maximum_order
+#print Young.Torus.symGenerators
+#print Young.Torus.extGenerators
+#print Graded.piece
+#check Young.Torus.graded_character
+#check Young.Torus.degree_character
+#check Young.Torus.mem_joint
+#check Young.Torus.weight_coefficient
+#check Young.Torus.weight_parity
+#check Young.Torus.divergence_spec
+#check Young.Torus.odd_rank
+#check Young.Torus.central_rank
+#check Young.Torus.rank_strict
+#check Young.Torus.rank_max_iff
 #check Young.FlowSeries.F_zero
 #check Young.FlowSeries.F_one
 #check Young.zero_flow_card
@@ -307,6 +320,9 @@ open HookLean
 #print axioms Young.stream_karatsuba
 #print axioms Young.stream_subquadratic
 #print axioms Young.stream_list_optimal
+#print axioms Young.Torus.graded_character
+#print axioms Young.Torus.weight_coefficient
+#print axioms Young.Torus.rank_max_iff
 #print axioms Extremal.Q_quasiperiod_iff
 #print axioms Young.quartic_equality
 #print axioms Appendix.cubic

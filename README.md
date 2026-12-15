@@ -368,7 +368,7 @@ $nL/8$ bits for the list.
 | Proposition 7.2, positive flow counts and generating functions | [`Young.hook_flow`, `hook_flow_self`](HookMathlib/HookMathlib/RestrictionFlows.lean), [series and truncated products](HookMathlib/HookMathlib/FlowSeries.lean) |
 | Lemma 7.3, half-size bounds | [`Young.skew_half`, `Young.IsFlow.half`](HookMathlib/HookMathlib/RestrictionHalf.lean) |
 | Lemma 8.1, injective enlargement | [`Semigroup.monotone`](HookMathlib/HookMathlib/Semigroup.lean), [`Young.enlarge_injective`, `enlarge_separated`, `enlarge_mono`](HookMathlib/HookMathlib/Enlarge.lean) |
-| Proposition 9.1, strict maximum at zero excess | [`Young.FlowSeries.extract_strict`](HookMathlib/HookMathlib/FlowSeriesSquare.lean), [rational forms for the two series](HookMathlib/HookMathlib/FlowSeriesRational.lean) |
+| Proposition 9.1, strict maximum at zero excess | [`Young.FlowSeries.extract_strict`](HookMathlib/HookMathlib/FlowSeriesSquare.lean), [`Young.Torus.rank_strict` and `rank_max_iff`](HookMathlib/HookMathlib/SquareMultiplicity.lean), [rational forms for the two series](HookMathlib/HookMathlib/FlowSeriesRational.lean) |
 | §10 example at size 64 | [`Young.example_64`](HookMathlib/HookMathlib/Equality.lean), [subdiagram counts](HookMathlib/HookMathlib/DoubleExample.lean) |
 | Propositions A.1 and A.2, Littlewood–Richardson coefficients and dimension ratios | [`Appendix.padding`, `cubic`](HookMathlib/HookMathlib/Appendix.lean), [padding asymptotic](HookMathlib/HookMathlib/AppendixEquivalent.lean), [cubic bounds](HookMathlib/HookMathlib/AppendixCubic.lean) |
 
@@ -376,9 +376,22 @@ The worked examples include [all five matrices for the square of $(2,1)$](HookMa
 the [first-digit cancellation for any odd target](HookLean/HookLean/CarryExample.lean),
 and the [diagram, padding and tableau examples](HookMathlib/HookMathlib/PaperExamples.lean).
 
-The index lists the mathematical conclusions. Some proofs use different
-arguments from the manuscript. For example the rank-two strict inequality
-uses [integer flow counts](HookMathlib/HookMathlib/DoubleStrict.lean).
+In §9.1 the three factors of $\mathrm{SL}_2(\mathbb C)^3$ act on their own
+[standard modules](HookMathlib/HookMathlib/SquareModule.lean) $U,V,W$.
+In degree $j$, [`Graded.piece`](HookMathlib/HookMathlib/GradedCharacter.lean)
+forms the direct sum over $a+b=j$ of
+
+$$\operatorname{Sym}^a(U\otimes V\otimes W)\otimes
+  \bigwedge^b(\operatorname{Sym}^2 U\oplus\operatorname{Sym}^2 V\oplus\mathbb C).$$
+
+[`Young.Torus.graded_character`](HookMathlib/HookMathlib/SquareTorus.lean)
+identifies the trace series on the diagonal subgroup with $\Phi_2$ under
+the stated change of coordinates. A [common eigenbasis](HookMathlib/HookMathlib/CommonBasis.lean)
+and [independence of characters](HookMathlib/HookMathlib/TraceWeights.lean)
+give [`weight_coefficient`](HookMathlib/HookMathlib/SquareMultiplicity.lean),
+the dimension of each joint eigenspace. The strict comparison uses
+[integer flow counts](HookMathlib/HookMathlib/DoubleStrict.lean) and
+[symmetric chains](HookMathlib/HookMathlib/DoubleChains.lean).
 The project does not formalise the literature survey or every intermediate
 identity in alternative derivations.
 
