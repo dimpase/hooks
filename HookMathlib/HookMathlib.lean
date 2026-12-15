@@ -21,7 +21,9 @@ import HookMathlib.Frobenius
 import HookMathlib.Growth
 import HookMathlib.GrowthKronecker
 import HookMathlib.HookFormula
+import HookMathlib.HookNeighbours
 import HookMathlib.HookPolynomial
+import HookMathlib.HookTriangle
 import HookMathlib.Index
 import HookMathlib.Integral
 import HookMathlib.LossMiddle
@@ -53,6 +55,7 @@ import HookMathlib.Square
 import HookMathlib.Staircase
 import HookMathlib.Standard
 import HookMathlib.Stored
+import HookMathlib.ThreeHooks
 import HookMathlib.Transpose
 import HookMathlib.TwoRow
 import HookMathlib.WedgeBlocks

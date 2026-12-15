@@ -205,6 +205,7 @@ $nL/8$ bits for the list.
 | Two-row example in §1.1 | [`TwoRow.kronecker_shape`, `output_bits`](HookMathlib/HookMathlib/TwoRow.lean) |
 | Theorem 1.2, hook polynomial and both bounds | [`Young.exterior_identity`, `hook_polynomial`, `hook_formula`, `hook_formula_bounds`](HookMathlib/HookMathlib/HookFormula.lean) |
 | Corner formula in §1.3 | [`Young.corner_one`, `corner_two`](HookMathlib/HookMathlib/CornerFormula.lean), from [simultaneous strip removals](HookMathlib/HookMathlib/CornerSubsets.lean) |
+| Rank-one case in §1.3 | [`Young.three_hooks`, `maximum_one`](HookMathlib/HookMathlib/ThreeHooks.lean). The multiplicity is one exactly when the leg lengths satisfy the triangle inequalities and sum to at most $2(n-1)$. |
 | Theorem 1.3, order of the maximum | [`Young.maximum_order`](HookMathlib/HookMathlib/Maximum.lean), using [upper](HookMathlib/HookMathlib/FlowUpper.lean) and [lower](HookMathlib/HookMathlib/FlowLower.lean) flow counts |
 | Theorem 1.4 and Proposition 1.6, exact threshold, equality pairs and first deficit | [`Young.quartic_maximum`, `quartic_equality`, `first_beyond`](HookMathlib/HookMathlib/Equality.lean) |
 | Corollary 1.5, optimal order of hook-list cost | [`Young.binary_list_optimal`](HookMathlib/HookMathlib/BinaryOptimal.lean) |

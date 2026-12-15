@@ -100,6 +100,9 @@ open HookLean
 #check Young.lr_row_column
 #check Young.corner_one
 #check Young.corner_two
+#print Young.Triangle
+#check Young.three_hooks
+#check Young.maximum_one
 #check Young.hook_flow
 #check Young.hook_flow_self
 #check Young.hook_flow_series
