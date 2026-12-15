@@ -1,6 +1,7 @@
 import HookLean
 import HookMathlib.Algorithm
 import HookMathlib.Appendix
+import HookMathlib.BinaryAlgorithm
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
 import HookMathlib.Correctness
@@ -9,6 +10,7 @@ import HookMathlib.DoubleExample
 import HookMathlib.Equality
 import HookMathlib.ExpansionJT
 import HookMathlib.FlowLower
+import HookMathlib.FlowSeries
 import HookMathlib.Frobenius
 import HookMathlib.Growth
 import HookMathlib.GrowthKronecker
