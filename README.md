@@ -317,6 +317,7 @@ $nL/8$ bits for the list.
 | Corner formula in §1.3 | [`Young.corner_one`, `corner_two`](HookMathlib/HookMathlib/CornerFormula.lean), from [simultaneous strip removals](HookMathlib/HookMathlib/CornerSubsets.lean) |
 | Rank-one case in §1.3 | [`Young.three_hooks`, `maximum_one`](HookMathlib/HookMathlib/ThreeHooks.lean). The multiplicity is one exactly when the leg lengths satisfy the triangle inequalities and sum to at most $2(n-1)$. |
 | Theorem 1.3, order of the maximum | [`Young.maximum_order`](HookMathlib/HookMathlib/Maximum.lean), using [upper](HookMathlib/HookMathlib/FlowUpper.lean) and [lower](HookMathlib/HookMathlib/FlowLower.lean) flow counts |
+| Quartic in §1.3 | [`Extremal.Q_initial`, `Q_piece` and `Q_quasiperiod_iff`](HookMathlib/HookMathlib/QuarticPeriod.lean). The least positive quasiperiod is four, even after discarding any finite initial segment. |
 | Theorem 1.4 and Proposition 1.6, exact threshold, equality pairs and first deficit | [`Young.quartic_maximum`, `quartic_equality`, `first_beyond`](HookMathlib/HookMathlib/Equality.lean) |
 | Corollary 1.5, optimal order of hook-list cost | [`Young.binary_list_optimal`](HookMathlib/HookMathlib/BinaryOptimal.lean) |
 | Corollary 5.1, rank of a constituent | [`Young.rank_bound`](HookMathlib/HookMathlib/Rank.lean) |

@@ -48,6 +48,7 @@ import HookMathlib.Partition
 import HookMathlib.PlanBijection
 import HookMathlib.PositiveExpansion
 import HookMathlib.Power
+import HookMathlib.QuarticPeriod
 import HookMathlib.QuasiBasic
 import HookMathlib.Rank
 import HookMathlib.RepresentationSums

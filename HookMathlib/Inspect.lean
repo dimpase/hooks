@@ -197,6 +197,13 @@ open HookLean
 #check Young.FlowSeries.F_one
 #check Young.zero_flow_card
 #check Young.strict_flow_card
+#print Extremal.Q
+#check Extremal.Q_exact
+#check Extremal.Q_initial
+#check Extremal.Q_piece
+#check Extremal.Q_quasipolynomial
+#check Extremal.Q_quasiperiod_iff
+#check Young.FlowSeries.coeff_F_zero
 #check Young.quartic_maximum
 #check Young.quartic_equality
 #check Young.first_beyond
@@ -259,5 +266,6 @@ open HookLean
 #print axioms Young.stream_machine
 #print axioms Young.stream_schoolbook
 #print axioms Young.stream_list_optimal
+#print axioms Extremal.Q_quasiperiod_iff
 #print axioms Young.quartic_equality
 #print axioms Appendix.cubic
