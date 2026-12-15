@@ -4,6 +4,7 @@ import HookLean.BinaryCost
 import HookLean.BinaryFast
 import HookLean.BinaryInterface
 import HookLean.BinaryLimits
+import HookLean.BitStream
 import HookLean.BoxCost
 import HookLean.Carry
 import HookLean.CarryExample
@@ -35,6 +36,7 @@ import HookLean.SampleBound
 import HookLean.SparseInput
 import HookLean.SparseTree
 import HookLean.StateBound
+import HookLean.StreamPrograms
 import HookLean.Sweep
 import HookLean.TapeRead
 import HookLean.TreeWork

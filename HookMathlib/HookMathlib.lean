@@ -59,6 +59,8 @@ import HookMathlib.Square
 import HookMathlib.Staircase
 import HookMathlib.Standard
 import HookMathlib.Stored
+import HookMathlib.StreamAlgorithm
+import HookMathlib.StreamCosts
 import HookMathlib.ThreeHooks
 import HookMathlib.Transpose
 import HookMathlib.TwoRow

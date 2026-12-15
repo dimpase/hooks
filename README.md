@@ -6,7 +6,7 @@ and a Lean 4 formalisation. Start with the [index of theorem statements](HookMat
 
 The proof of [Proposition 3.1](HookMathlib/HookMathlib/ListFormula.lean)
 identifies the signed array sum with the dimension of a space of maps
-between **complex Specht modules**. The [binary algorithms of Theorem 1.1](HookMathlib/HookMathlib/BinaryAlgorithm.lean)
+between **complex Specht modules**. The [binary algorithms of Theorem 1.1](HookMathlib/HookMathlib/StreamAlgorithm.lean)
 compute that dimension and the full hook list. Correctness is unconditional.
 The resource bounds use an explicit model of indexed bit operations. The
 faster bound for one coefficient has a multiplication hypothesis.
@@ -172,8 +172,26 @@ give the contribution $X^{w(M)}(1+X)^{h(M)}$ of a single matrix.
 
 ## Theorem 1.1 and costs
 
+[`Young.stream_algorithm`](HookMathlib/HookMathlib/StreamAlgorithm.lean)
+states the theorem for programs of type `List Bool → List Bool × ℕ`.
+One input string holds the two or three partitions. One output string
+holds the answer or all $n$ answers. The second component is the charge.
+`Returns.decoded` recovers the natural numbers, and `Returns.written`
+bounds the physical output length by the charge.
+
+The [encoding](HookLean/HookLean/BitStream.lean) uses two bits per
+token. A word starts with `10`, each low-to-high digit $b$ is written
+as `0b`, and `11` ends a list. A partition alternates arms and legs
+starting at the top left diagonal box. For instance, $(2,1)$ has one
+arm and one leg, both of length one, and is written `10 01 10 01 11`.
+The spaces are for readability. `encoded_prefix` proves that the first
+partition, its size and the remaining string are uniquely determined.
+The [programs](HookLean/HookLean/StreamPrograms.lean) charge the reader
+and writer, including the markers. They assume valid input.
+
 [`Young.binary_algorithm`](HookMathlib/HookMathlib/BinaryAlgorithm.lean)
-takes ordinary binary Frobenius inputs. `Input.Represents` allows either
+gives the underlying programs on lists of binary Frobenius coordinates.
+`Input.Represents` allows either
 an empty tape or a single zero bit for zero. [`Input.raw`](HookLean/HookLean/InputWord.lean)
 always uses one bit. The programs [`Binary.single`, `Binary.fast` and `Binary.hooks`](HookLean/HookLean/BinaryInterface.lean)
 compute the size and rank bound themselves. They return low-bit-first
@@ -188,6 +206,12 @@ all sizes and rank bounds for a fixed multiplication constant $C$.
 | `Binary.single` | $K L^2$ | Signed additions and subtractions |
 | `Binary.fast f` | $K L b(L)^2$ | Balanced products with `BinaryWord.FastMultiplier f C` |
 | `Binary.hooks` | $K n L$ | Shared digit prefixes, signed additions and subtractions |
+
+The three `BitStream` programs have these same bounds with a possibly
+larger $A$. [`stream_machine`, `stream_schoolbook` and `stream_list_optimal`](HookMathlib/HookMathlib/StreamCosts.lean)
+give the two balanced multiplication options and Corollary 1.5 for the
+encoded strings. For $n\ge 28$ there is a rank-two example whose output
+string has at least $nL/4$ bits.
 
 The [explicit state bounds](HookMathlib/HookMathlib/BoxAlgorithm.lean)
 retain the actual ranks $d,e,f$. Write $B(k)=2^{36}k^{10}$. Including

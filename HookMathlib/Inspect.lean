@@ -107,6 +107,23 @@ open HookLean
 #check Young.binary_single_lower
 #check Young.binary_list_optimal
 
+-- The same programs with all boundaries encoded in a single bit string
+#print Young.encoded
+#print Young.Returns
+#check BitStream.scan_write
+#check BitStream.read_partition
+#check BitStream.read_answers
+#check Young.encoded_prefix
+#check Young.encoded_length
+#check Young.Returns.decoded
+#check Young.stream_single
+#check Young.stream_fast
+#check Young.stream_hooks
+#check Young.stream_algorithm
+#check Young.stream_machine
+#check Young.stream_schoolbook
+#check Young.stream_list_optimal
+
 -- Theorems 1.2 and 5.3, Corollary 5.1 and Proposition 6.1
 #check Young.permRep_split
 #check Young.permWedge_induced
@@ -202,5 +219,9 @@ open HookLean
 #print axioms Young.binary_hooks_boxes
 #print axioms Young.binary_algorithm
 #print axioms Young.binary_machine_algorithm
+#print axioms Young.stream_algorithm
+#print axioms Young.stream_machine
+#print axioms Young.stream_schoolbook
+#print axioms Young.stream_list_optimal
 #print axioms Young.quartic_equality
 #print axioms Appendix.cubic
