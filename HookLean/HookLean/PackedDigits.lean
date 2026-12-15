@@ -1,18 +1,18 @@
-import HookLean.DenseRun
+import HookLean.PackedBits
 
 /-!
 # Target preparation for the fast algorithm
 
-Make one array of right-hand sides per permutation triple. A parity
-selection queries a single indexed bit of each target. The construction
-uses no division of a full-length target at every digit in the cost model.
+The fast implementation calls `meterPick` on a vector read from the
+prepared binary buffer. `digitVec` and `meterDigit` describe its action
+on the natural-number specification of the input.
 -/
 
 namespace HookLean.Packed
 open Dense Carry
 variable {m : Nat}
 
-/-- Tabulate the coordinates before producing the sequence of matrices. -/
+/-- The corresponding coordinate array for natural-number inputs. -/
 def cached (b : Vec m) : Vec m :=
   let cells := Array.ofFn b
   fun i => cells[i.val]?.getD 0
@@ -32,15 +32,20 @@ theorem pick_digitVec (b : Vec m) (j : Nat) (c : Vec m) :
 
 variable (p : Prices) (D : Nat) (A : List (Column m)) (b : Vec m) (j : Nat)
 
-/-- The charge for a pick includes reading the indexed target bits. -/
-def meterDigit (T : Array Int) : Array Int × Nat :=
+/-- `b` contains only the selected bits at position `j`. The pick
+charge includes both indexed reads for each requested target bit. -/
+def meterPick (T : Array Int) : Array Int × Nat :=
   let temp := meterPrepare p D (active A j) T
-  let out := meterFinish p D (digitVec b j) 0 temp.1
+  let out := meterFinish p D b 0 temp.1
   (out.1, temp.2 + out.2 + A.length * p.filter + p.node)
+
+/-- Specification of a digit update on natural-number targets. -/
+def meterDigit (T : Array Int) : Array Int × Nat :=
+  meterPick p D A (digitVec b j) j T
 
 theorem meterDigit_result (T : Array Int) :
     (meterDigit p D A b j T).1 = step D A b j T := by
-  simp only [meterDigit, meterFinish_result, meterPrepare_result, step, finish, pick_digitVec]
+  simp only [meterDigit, meterPick, meterFinish_result, meterPrepare_result, step, finish, pick_digitVec]
 
 theorem meterDigit_le (hd : 0 < D) (T : Array Int) :
     (meterDigit p D A b j T).2 ≤ (2*D)^m * p.parent A.length :=

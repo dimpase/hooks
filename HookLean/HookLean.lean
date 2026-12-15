@@ -1,5 +1,6 @@
 import HookLean.AllHooks
 import HookLean.Basic
+import HookLean.BinaryCost
 import HookLean.Carry
 import HookLean.ClassBound
 import HookLean.Columns

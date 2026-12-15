@@ -110,19 +110,52 @@ theorem meterLeaf_le (hd : 0 < D) (t : Nat) :
     obtain ⟨j,rfl⟩ := List.mem_ofFn.mp hx
     exact meterColumn_le p D A b hd t j
 
-/-- All digit matrices and their construction charge, with exactly one
-initialization and one scan per column. -/
-def leaves (L : Nat) : List Matrix × Nat :=
-  let xs := (List.range L).map (meterLeaf p D A (cached b))
+/-- Column construction from a vector containing only the current digit. -/
+def binaryColumn (t : Nat) (j : Fin (D^m)) : Array Int × Nat :=
+  let init := meterBasis p D (box D m j)
+  let out := meterPick p D A b t init.1
+  (out.1, init.2 + out.2)
+
+/-- All target access inside this matrix is indexed by the current
+digit position and a coordinate index. -/
+def binaryLeaf (T : Bits.Buffer) (t : Nat) : Matrix × Nat :=
+  let cols := Array.ofFn (binaryColumn p D A (Bits.read T t) t)
+  (cols.map Prod.fst, (cols.toList.map Prod.snd).sum)
+
+theorem binaryLeaf_pack (t L : Nat) (ht : t < L) :
+    binaryLeaf p D A (Bits.pack b L) t = meterLeaf p D A b t := by
+  rw [binaryLeaf, Bits.read_pack _ _ _ ht]
+  rfl
+
+/-- Read each target from a single prepared binary buffer. The charge
+includes one initialization and one scan per column. -/
+def leavesFrom (T : Bits.Buffer) (L : Nat) : List Matrix × Nat :=
+  let xs := (List.range L).map (binaryLeaf p D A T)
   (xs.map Prod.fst, (xs.map Prod.snd).sum)
+
+/-- Specification for general right-hand sides. For paired axes
+`Bits.prepare` constructs the buffer directly from binary tapes. -/
+def leaves (L : Nat) : List Matrix × Nat :=
+  leavesFrom p D A (Bits.pack b L) L
+
+theorem leaves_eq (L : Nat) :
+    leaves p D A b L =
+      let xs := (List.range L).map (meterLeaf p D A b)
+      (xs.map Prod.fst, (xs.map Prod.snd).sum) := by
+  have h : (List.range L).map (binaryLeaf p D A (Bits.pack b L)) =
+      (List.range L).map (meterLeaf p D A b) := by
+    apply List.map_congr_left
+    intro t ht
+    exact binaryLeaf_pack p D A b t L (List.mem_range.mp ht)
+  simp only [leaves, leavesFrom, h]
 
 theorem leaves_result (hd : 0 < D) (L : Nat) :
     (leaves p D A b L).1 = (matrices (box D m) A b L).map encode := by
-  simp only [leaves, cached_eq, List.map_map, Function.comp_def, meterLeaf_result, leaf_eq D A b hd, matrices]
+  simp only [leaves_eq, List.map_map, Function.comp_def, meterLeaf_result, leaf_eq D A b hd, matrices]
 
 theorem leaves_le (hd : 0 < D) (L : Nat) :
     (leaves p D A b L).2 ≤ D^m * (2*D)^m * (p.slot + p.parent A.length) * L := by
-  simp only [leaves, cached_eq, List.map_map]
+  simp only [leaves_eq, List.map_map]
   rw [Nat.mul_comm _ L]
   simpa only [List.length_range] using
     sum_map_le (List.range L) (Prod.snd ∘ meterLeaf p D A b) _ (fun t _ => meterLeaf_le p D A b hd t)

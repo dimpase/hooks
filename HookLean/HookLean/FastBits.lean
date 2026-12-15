@@ -64,13 +64,25 @@ theorem fast_result (mulPrice : Nat → Nat) (k : Nat) (hk : 0 < k) (a b c : Axi
       sumPlans a b c (fun x y z => StateBound.matrixTerm k hk x y z n) :=
   Packed.solve_result ..
 
-theorem fast_le (mulPrice : Nat → Nat) (C : Nat) (hp : Fast mulPrice C) (k : Nat) (hk : 0 < k)
-    (a b c : Axis) (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat) :
+theorem internal_fast_at {mulPrice : Nat → Nat} {C L : Nat} (h : FastAt mulPrice C L)
+    (k : Nat) : FastAt (internal mulPrice k) (C + base k) L := by
+  intro s hs
+  rw [internal, Nat.add_mul, Nat.add_mul]
+  exact Nat.add_le_add (h s hs) (Nat.mul_le_mul_left _ (Nat.le_max_left _ _))
+
+theorem fast_le_at (mulPrice : Nat → Nat) (C : Nat) (k : Nat) (hk : 0 < k)
+    (a b c : Axis) (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat)
+    (hp : FastAt mulPrice C (bits n)) :
     (fast mulPrice k hk a b c n).2 ≤ fastFactor C k * treeLength n := by
   rw [fast, fastFactor, Nat.add_mul, Nat.mul_assoc _ (treeFactor C k)]
   exact Nat.add_le_add (Nat.le_trans (setup_le k hk a b c hd he hf n)
       (Nat.mul_le_mul_left _ (bits_le_treeLength n)))
-    (Nat.le_trans (Packed.solve_le _ _ _ k hk _ (internal_fast hp k) a b c n hd he hf)
+    (Nat.le_trans (Packed.solve_le_at _ _ _ k hk _ a b c n (internal_fast_at hp k) hd he hf)
       (Nat.mul_le_mul_left _ (tree_bound C k n)))
+
+theorem fast_le (mulPrice : Nat → Nat) (C : Nat) (hp : Fast mulPrice C) (k : Nat) (hk : 0 < k)
+    (a b c : Axis) (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat) :
+    (fast mulPrice k hk a b c n).2 ≤ fastFactor C k * treeLength n :=
+  fast_le_at mulPrice C k hk a b c hd he hf n (hp.atLength _)
 
 end HookLean.BitModel

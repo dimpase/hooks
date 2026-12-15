@@ -169,6 +169,16 @@ including its addition. This is the sole fast-arithmetic assumption. -/
 def Fast (price : Nat → Nat) (C : Nat) : Prop :=
   ∀ s, 0 < s → price s ≤ C * s * bits s
 
+/-- For traversing the original list of L digits we can also charge
+by its address width. Even the smallest internal blocks then have
+enough space to name a position in the full input. -/
+def FastAt (price : Nat → Nat) (C L : Nat) : Prop :=
+  ∀ s, 0 < s → price s ≤ C * s * max (bits s) (bits L)
+
+theorem Fast.atLength {price : Nat → Nat} {C : Nat} (h : Fast price C) (L : Nat) :
+    FastAt price C L :=
+  fun s hs => Nat.le_trans (h s hs) (Nat.mul_le_mul_left _ (Nat.le_max_left _ _))
+
 theorem bits_le (u s : Nat) (hu : 0 < u) (hs : 0 < s) {h : Nat} (hle : s ≤ u * 2^h) :
     bits s ≤ bits u + h := by
   have hx : u < 2^(bits u) := (Nat.log2_lt (Nat.ne_of_gt hu)).mp (Nat.lt_succ_self _)
@@ -177,8 +187,8 @@ theorem bits_le (u s : Nat) (hu : 0 < u) (hs : 0 < s) {h : Nat} (hle : s ≤ u *
     exact Nat.lt_of_le_of_lt hle (Nat.mul_lt_mul_of_pos_right hx (Nat.two_pow_pos _))
   exact Nat.succ_le_of_lt ((Nat.log2_lt (Nat.ne_of_gt hs)).mpr ht)
 
-theorem bit_work (price : Nat → Nat) (C N : Nat) (hf : Fast price C)
-    (ms : List (Mat q)) (hL : 0 < ms.length) :
+theorem bit_work_at (price : Nat → Nat) (C N : Nat)
+    (ms : List (Mat q)) (hL : 0 < ms.length) (hf : FastAt price C ms.length) :
     (compute price N ms).2 ≤
       q^3 * (C * (N+2) * (bits (N+2) + 1) * ms.length * (bits ms.length)^2) := by
   let h := bits ms.length
@@ -194,7 +204,9 @@ theorem bit_work (price : Nat → Nat) (C N : Nat) (hf : Fast price C)
       rw [Nat.add_mul, Nat.one_mul]
       exact Nat.le_trans hbits (Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hh) _)
     apply Nat.le_trans (hf _ hs)
-    apply Nat.le_trans (Nat.mul_le_mul_left _ hb)
+    have hm : max (bits (precision N t)) (bits ms.length) ≤ (bits (N+2)+1)*h :=
+      Nat.max_le.mpr ⟨hb,Nat.le_mul_of_pos_left _ (Nat.succ_pos _)⟩
+    apply Nat.le_trans (Nat.mul_le_mul_left _ hm)
     unfold K precision
     exact Nat.le_of_eq (by ac_rfl)
   apply Nat.le_trans (depth_bound price N K h hp ms hm)
@@ -202,6 +214,12 @@ theorem bit_work (price : Nat → Nat) (C N : Nat) (hf : Fast price C)
   rw [Nat.pow_two]
   exact Nat.le_of_eq (by ac_rfl)
 
+
+theorem bit_work (price : Nat → Nat) (C N : Nat) (hf : Fast price C)
+    (ms : List (Mat q)) (hL : 0 < ms.length) :
+    (compute price N ms).2 ≤
+      q^3 * (C * (N+2) * (bits (N+2) + 1) * ms.length * (bits ms.length)^2) :=
+  bit_work_at price C N ms hL (hf.atLength _)
 
 /-! ## Paired systems and their permutation triples -/
 
@@ -238,19 +256,28 @@ private theorem scalar_mono (C N P L : Nat) (h : N ≤ P) :
   exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul
     (Nat.mul_le_mul_left _ (by omega)) (by omega)))
 
-theorem term_work (price : Nat → Nat) (C : Nat) (hp : Fast price C)
+theorem term_work_at (price : Nat → Nat) (C : Nat)
     (k : Nat) (hk : 0 < k) (a b c : Axis)
-    (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat) :
+    (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat)
+    (hp : FastAt price C (bits n)) :
     (term price k hk a b c n).2 ≤
       ((8*k^2)^(2*(a.length+b.length+c.length)))^3 *
         scalarFactor C (8*k^3+3*k) (bits n) := by
   let A := system a.length b.length c.length
   let ms := matrices (box (8*k^2) _) A (rhs a b c) (bits n)
   have hl : ms.length = bits n := by simp only [ms, matrices, List.length_map, List.length_range]
-  have h := bit_work price C A.length hp ms (by rw [hl]; exact Nat.succ_pos _)
+  have h := bit_work_at price C A.length ms (by rw [hl]; exact Nat.succ_pos _) (by rwa [hl])
   rw [hl] at h
   exact Nat.le_trans h (Nat.mul_le_mul_left _ (scalar_mono _ _ _ _
     (column_count _ _ _ k hd he hf)))
+
+theorem term_work (price : Nat → Nat) (C : Nat) (hp : Fast price C)
+    (k : Nat) (hk : 0 < k) (a b c : Axis)
+    (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) (n : Nat) :
+    (term price k hk a b c n).2 ≤
+      ((8*k^2)^(2*(a.length+b.length+c.length)))^3 *
+        scalarFactor C (8*k^3+3*k) (bits n) :=
+  term_work_at price C k hk a b c hd he hf n (hp.atLength _)
 
 /-- Product work summed over the actual list of signed permutation plans. -/
 def allWork (price : Nat → Nat) (k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) : Nat :=

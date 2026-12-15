@@ -1,4 +1,4 @@
-import HookLean.PackedProduct
+import HookLean.PackedBitCore
 import HookLean.OutputBound
 
 /-!
@@ -12,33 +12,25 @@ the charge depends on the precision of each particular node.
 namespace HookLean.Packed
 open Paired Dense StateBound TreeWork
 
-/-- The two kinds of signs, zero-entry read, signed accumulation and
-materialization of one result. -/
-def finishCost (out : Prices) :=
-  out.phase + out.sign + out.sign + out.read + out.add + out.emit
-
 variable (p out : Prices) (price : Nat → Nat) (k : Nat) (hk : 0 < k)
 include hk
 
 /-- One permutation triple. The additional fields of the answer count
 initializations and scans, internal products, and final scalar operations. -/
 def runTerm (k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) : Int × Nat :=
-  let m := 2*(a.length+b.length+c.length)
-  let D := 8*k^2
-  let z : Fin (D^m) := ⟨0,Nat.pow_pos (width_pos hk)⟩
-  let A := system a.length b.length c.length
-  let inputs := leaves p D A (rhs a b c) (bits n)
-  let result := tree (D^m) price A.length inputs.1
-  let v := decode (D^m) result.1 z z
-  (withSign ((a ++ b ++ c).map Prod.snd).sum v, inputs.2 + result.2 + finishCost out)
+  (runStored p out (fun q => tree q price) k hk (Bits.encodeAxis (bits n) a)
+    (Bits.encodeAxis (bits n) b) (Bits.encodeAxis (bits n) c) n 0).1
 
 theorem runTerm_eq (a b c : Axis) (n : Nat) :
     runTerm p out price k hk a b c n =
       ((TreeWork.term price k hk a b c n).1,
         (leaves p (8*k^2) (system a.length b.length c.length) (rhs a b c) (bits n)).2 +
         (TreeWork.term price k hk a b c n).2 + finishCost out) := by
-  simp only [runTerm, leaves_result p _ _ _ (width_pos hk), tree_encode, Prod.map,
-    id_eq, decode_encode, TreeWork.term, withSign_eq, phase]
+  have he := leaves_result p _ (system a.length b.length c.length) (rhs a b c)
+    (width_pos hk) (bits n)
+  unfold leaves at he
+  simp only [runTerm, runStored_encode, runNat, execute, he, tree_encode, Prod.map,
+    id_eq, decode_encode, TreeWork.term, withSign_eq, phase, leaves]
 
 /-- Sign the terms by parity, then accumulate them in the enumeration order. -/
 def signed (k : Nat) (hk : 0 < k) (n : Nat) (s : PlanTriple) : Int × Nat :=
@@ -53,6 +45,25 @@ theorem solve_result (a b c : Axis) (n : Nat) :
     (solve p out price k hk a b c n).1 = sumPlans a b c (fun x y z => matrixTerm k hk x y z n) := by
   simp only [solve, signed, runTerm_eq, TreeWork.term_result, List.map_map, Function.comp_def,
     withSign_eq, sumPlans]
+
+theorem signed_eq_signedNat (n : Nat) :
+    signed p out price k hk n = signedNat p out (fun q => tree q price) k hk n := by
+  funext s
+  simp only [signed, runTerm, runStored_encode, signedNat]
+
+/-- The binary implementation agrees with the natural-input algorithm.
+No input conversions are performed by `solveBits`. -/
+theorem solveBits_result (a b c : Axis) (n w : Nat) :
+    (solveBits p out price k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
+      (Bits.encodeAxis (bits n) c) n w).1 = (solve p out price k hk a b c n).1 := by
+  simp only [solveBits, solveWith_encode, solve, signed_eq_signedNat, Bits.planTriples]
+
+theorem solveBits_le (a b c : Axis) (n w : Nat) (hw : 32 * bits n ≤ w) :
+    (solveBits p out price k hk (Bits.encodeAxis (bits n) a) (Bits.encodeAxis (bits n) b)
+      (Bits.encodeAxis (bits n) c) n w).2 ≤
+      PlanWork.setup a b c * w + (solve p out price k hk a b c n).2 := by
+  simp only [solveBits, solveWith_encode, solve, signed_eq_signedNat, Bits.planTriples]
+  exact Nat.add_le_add_right (Bits.triples_setup_le (bits n) w (Nat.succ_pos _) hw a b c) _
 
 /-- Each partial sum has precisely the same width bound as in the
 stored vector algorithm. -/
@@ -82,7 +93,8 @@ theorem signed_width (a b c : Axis) (hd : a.length ≤ k) (he : b.length ≤ k) 
 def perPlan (C N L : Nat) :=
   (p.slot + p.parent N)*L + scalarFactor C N L + finishCost out
 
-theorem runTerm_le (C : Nat) (hp : Fast price C) (a b c : Axis) (n : Nat)
+theorem runTerm_le_at (C : Nat) (a b c : Axis) (n : Nat)
+    (hp : FastAt price C (bits n))
     (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) :
     (runTerm p out price k hk a b c n).2 ≤
       (16*k^2)^(18*k) * perPlan p out C (8*k^3+3*k) (bits n) := by
@@ -97,16 +109,23 @@ theorem runTerm_le (C : Nat) (hp : Fast price C) (a b c : Axis) (n : Nat)
   have hinit := Nat.le_trans hle (Nat.mul_le_mul_right _ (Nat.mul_le_mul
     (Nat.le_trans hbound hfit) (Nat.add_le_add_left (p.parent_mono hc) p.slot)))
   rw [Nat.mul_assoc _ _ (bits n)] at hinit
-  have htree := Nat.le_trans (TreeWork.term_work price C hp k hk a b c hd he hf n)
+  have htree := Nat.le_trans (TreeWork.term_work_at price C k hk a b c hd he hf n hp)
     (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hs 3))
   rw [← Nat.pow_mul (16*k^2), show 6*k*3 = 18*k by omega] at htree
   rw [runTerm_eq, perPlan, Nat.mul_add ((16*k^2)^(18*k)), Nat.mul_add ((16*k^2)^(18*k))]
   exact Nat.add_le_add (Nat.add_le_add hinit htree)
     (Nat.le_mul_of_pos_left _ (Nat.pow_pos (Nat.mul_pos (by decide) (Nat.pow_pos hk))))
 
+theorem runTerm_le (C : Nat) (hp : Fast price C) (a b c : Axis) (n : Nat)
+    (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) :
+    (runTerm p out price k hk a b c n).2 ≤
+      (16*k^2)^(18*k) * perPlan p out C (8*k^3+3*k) (bits n) :=
+  runTerm_le_at p out price k hk C a b c n (hp.atLength _) hd he hf
+
 /-- Balanced charge on the actual list of plans. The leaf term is linear
 in the digit count and includes one full initialization per incoming carry. -/
-theorem solve_le (C : Nat) (hp : Fast price C) (a b c : Axis) (n : Nat)
+theorem solve_le_at (C : Nat) (a b c : Axis) (n : Nat)
+    (hp : FastAt price C (bits n))
     (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) :
     (solve p out price k hk a b c n).2 ≤
       2^(72*k + bits k*(39*k)) * perPlan p out C (8*k^3+3*k) (bits n) := by
@@ -119,7 +138,13 @@ theorem solve_le (C : Nat) (hp : Fast price C) (a b c : Axis) (n : Nat)
   · intro s hs
     obtain ⟨hx,hyz⟩ := mem_pairs hs
     obtain ⟨hy,hz⟩ := mem_pairs hyz
-    exact runTerm_le p out price k hk C hp _ _ _ n
+    exact runTerm_le_at p out price k hk C _ _ _ n hp
       (by rw [plan_rank hx]; exact hd) (by rw [plan_rank hy]; exact he) (by rw [plan_rank hz]; exact hf)
+
+theorem solve_le (C : Nat) (hp : Fast price C) (a b c : Axis) (n : Nat)
+    (hd : a.length ≤ k) (he : b.length ≤ k) (hf : c.length ≤ k) :
+    (solve p out price k hk a b c n).2 ≤
+      2^(72*k + bits k*(39*k)) * perPlan p out C (8*k^3+3*k) (bits n) :=
+  solve_le_at p out price k hk C a b c n (hp.atLength _) hd he hf
 
 end HookLean.Packed
