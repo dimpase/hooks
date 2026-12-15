@@ -183,6 +183,13 @@ shows why no extra sign assumptions are needed. The machine is an
 explicit parameter only for multiplication. The rest of the algorithm
 continues to use indexed storage.
 
+All three programs read the target digits in sequence. The
+[transpose](HookLean/HookLean/DigitStream.lean) merges one row at a time.
+For $m\le 6k$ rows its charge is at most $16(m+1)^2L$, included in
+setup. The current column contains $m$ bits. A hook level shares the
+column across all its nodes, and a digit matrix shares it across all
+its starting states. No indexed access by digit position is needed.
+
 The [indexed bit model](HookLean/HookLean/BitModel.lean) assigns prices to
 binary string and indexed table operations. It includes [input normalisation](HookLean/HookLean/Input.lean),
 [permutation plans](HookLean/HookLean/PlanWork.lean), [address widths, transfers and guards](HookLean/HookLean/SystemPrices.lean),

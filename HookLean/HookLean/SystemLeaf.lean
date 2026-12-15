@@ -36,15 +36,15 @@ theorem basisAt_refines (hd : Space W D m) (hu : units W s m I ≤ U)
       Nat.mul_left_comm m 4, Nat.mul_left_comm m 12]
     omega
 
-def column (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (t : Nat)
+def column (W s I D : Nat) (A : List (BinaryColumn m)) (b : Vec m) (t : Nat)
     (j : Fin (D^m)) : TableBits × Nat :=
   let x := build W s D (basisAt W s D j)
-  let y := step W s I D A T t x.1
+  let y := step W s I D A b t x.1
   (y.1,x.2+y.2)
 
 theorem column_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (t : Nat) (j : Fin (D^m)) :
-    Refines (pack s) (column W s I D A T t j)
+    Refines (pack s) (column W s I D A (Packed.Bits.read T t) t j)
       (Packed.binaryColumn (uniform U) D (A.map BinaryColumn.decode) (Packed.Bits.read T t) t j) := by
   have hx : Refines (pack s) (build W s D (basisAt W s D j))
       (meterBasis (uniform U) D (Products.box D m j)) :=
@@ -63,30 +63,30 @@ theorem tabulate_refines {α β : Type} {n : Nat} (E : α → β) (F : Fin n →
     exact Nat.le_trans (sum_slots_le _ _ 0 (fun i => Nat.le_trans (h i).2
       (Nat.le_of_eq (Nat.zero_add _).symm))) (by simp [Function.comp_def])
 
-def leaf (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (t : Nat) :
+def leaf (W s I D : Nat) (A : List (BinaryColumn m)) (b : Vec m) (t : Nat) :
     Matrix × Nat :=
-  tabulate (column W s I D A T t)
+  tabulate (column W s I D A b t)
 
 theorem leaf_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (t : Nat) :
-    Refines (Array.map (pack s)) (leaf W s I D A T t)
+    Refines (Array.map (pack s)) (leaf W s I D A (Packed.Bits.read T t) t)
       (Packed.binaryLeaf (uniform U) D (A.map BinaryColumn.decode) T t) :=
   tabulate_refines _ _ _ (column_refines hd hu A T t)
 
-/-- Generate all digit matrices from an indexed target buffer. -/
+/-- Generate one matrix per streamed column, in increasing bit order. -/
 def leaves (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (L : Nat) :
     List Matrix × Nat :=
-  meterMap (leaf W s I D A T) (List.range L)
+  meterMap (fun p => leaf W s I D A p.2 p.1) (Packed.Bits.Stream.jobs T L)
 
 theorem leavesFrom_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (L : Nat) :
     Refines (List.map (Array.map (pack s))) (leaves W s I D A T L)
       (Packed.leavesFrom (uniform U) D (A.map BinaryColumn.decode) T L) := by
-  have h := map_refines id (Array.map (pack s)) (leaf W s I D A T)
+  rw [leaves, Packed.Bits.Stream.jobs_eq]
+  exact map_refines (fun t => (t,Packed.Bits.read (m := m) T t)) (Array.map (pack s))
+    (fun p => leaf W s I D A p.2 p.1)
     (Packed.binaryLeaf (uniform U) D (A.map BinaryColumn.decode) T)
     (List.range L) (fun t _ => leaf_refines hd hu A T t)
-  rw [List.map_id] at h
-  exact h
 
 theorem pack_encode {q : Nat} (s : Nat) (X : Products.Mat q) :
     Array.map (pack s) (Packed.encode X) = BinaryWord.store s X := by

@@ -8,6 +8,7 @@ import HookLean.Carry
 import HookLean.CarryExample
 import HookLean.ClassBound
 import HookLean.Columns
+import HookLean.DigitStream
 import HookLean.Extraction
 import HookLean.Extremal
 import HookLean.Factorial

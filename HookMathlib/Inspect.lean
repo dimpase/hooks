@@ -54,6 +54,9 @@ open HookLean
 #print Input.Represents
 #check Input.word_iff
 #check Input.represents_raw
+#check Packed.Bits.Stream.jobs_eq
+#check Packed.Bits.Stream.columns_cost
+#check Packed.Bits.stream_setup_le
 #check Binary.digits_decode
 #print BinaryWord.Contract
 #print BinaryWord.FastMultiplier

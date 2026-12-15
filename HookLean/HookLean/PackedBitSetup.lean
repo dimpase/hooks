@@ -8,17 +8,19 @@ The compiler provides the number of column operations. The target
 preparation provides the actual stream charge. In addition to that
 charge, reserve nine full word operations per pair for transferring
 references during concatenation, constructing rows and placing them in
-the outer array. The estimates fit in the setup allowance of `PlanWork`.
+the outer array. Half of one more word operation covers transposition
+for sequential consumption, even for the balanced algorithm. The estimates
+fit in the setup allowance of `PlanWork`.
 -/
 
 namespace HookLean.Packed.Bits
 
-def setupCharge (s w columns stream : Nat) := (columns + 9*s)*w + stream
+def setupCharge (s w columns stream : Nat) := (columns + 9*s)*w + (stream + w/2)
 
 theorem prepare_le (L w : Nat) (hp : 0 < L) (hw : 32*L ≤ w) (a b c : Paired.Axis) :
-    (prepare (encodeAxis L a) (encodeAxis L b) (encodeAxis L c)).2 ≤
+    (prepare (encodeAxis L a) (encodeAxis L b) (encodeAxis L c)).2 + w/2 ≤
       (a.length+b.length+c.length+1)*w := by
-  rw [prepare_charge, Nat.succ_mul (a.length+b.length+c.length) w]
+  rw [prepare_charge, Nat.add_assoc, Nat.succ_mul (a.length+b.length+c.length) w]
   exact Nat.add_le_add (Nat.mul_le_mul_left _ (by omega)) (by omega)
 
 theorem setupCharge_le (L w : Nat) (hp : 0 < L) (hw : 32*L ≤ w) (a b c : Paired.Axis) :

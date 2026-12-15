@@ -81,10 +81,10 @@ theorem pair_charge_le (n w : Nat) (hw : 32 * bits n ≤ w) (a b : Paired.Axis) 
   have hcap : 9*s+(s+1) ≤ 2*s*(2*s+3)+1 := by
     rw [Nat.mul_add (2*s) (2*s) 3, Nat.mul_assoc 2 s (2*s), Nat.mul_left_comm s 2 s]
     omega
-  have hsum : s*(14*bits n + 12) + 2 + (initialHook n (encode (bits n) n)).2 ≤
+  have hsum : s*(14*bits n + 12) + 2 + w/2 + (initialHook n (encode (bits n) n)).2 ≤
       (s+1)*w := by
     have h := initialHook_cost n
-    rw [Nat.succ_mul s w, Nat.add_assoc]
+    rw [Nat.succ_mul s w, Nat.add_assoc, Nat.add_assoc]
     exact Nat.add_le_add (Nat.mul_le_mul_left _ (by omega)) (by omega)
   rw [termSetup, setupCharge, prepare_charge, Nat.add_assoc]
   apply Nat.le_trans (Nat.add_le_add_left hsum _)

@@ -27,17 +27,17 @@ theorem map_refines {α β γ δ : Type} (E : α → β) (G : γ → δ)
       true_and] at ih ⊢
     exact ⟨ih.1,Nat.add_le_add hx.2 ih.2⟩
 
-def splitDigits (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer)
+def splitDigits (W s I D : Nat) (A : List (BinaryColumn m)) (b : Vec m)
     (r : Fin m) (j : Nat) (X : TableBits) : (TableBits × TableBits) × Nat :=
   let temp := prepare W s D (enabled A j) X
-  let lo := pickTable W s I D (leg (Packed.Bits.read T j) r 0) temp.1
-  let hi := pickTable W s I D (leg (Packed.Bits.read T j) r 1) temp.1
+  let lo := pickTable W s I D (leg b r 0) temp.1
+  let hi := pickTable W s I D (leg b r 1) temp.1
   ((lo.1,hi.1),temp.2+lo.2+hi.2+A.length*transfer W s + control W I)
 
 theorem splitDigits_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (r : Fin m) (j : Nat)
     (X : Array Int) :
-    Refines (Prod.map (pack s) (pack s)) (splitDigits W s I D A T r j (pack s X))
+    Refines (Prod.map (pack s) (pack s)) (splitDigits W s I D A (Packed.Bits.read T j) r j (pack s X))
       (Packed.Bits.splitDigits (uniform U) D (A.map BinaryColumn.decode) T r j X) := by
   have h := prepare_refines hd hu (enabled A j) X
   rw [enabled_eq] at h
@@ -54,15 +54,14 @@ theorem splitDigits_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h.2 hlo.2) hhi.2)
       (Nat.mul_le_mul_left _ (transfer_le hu))) (control_le hu)⟩
 
+/-- Read one target column for the entire level. Both children of
+every node reuse it, with opposite bits in the distinguished row. -/
 def scanNodes (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer)
-    (r : Fin m) : Nat → List TableBits × Nat
-  | 0 =>
-    let x := initial W s D (zero : Vec m)
-    ([x.1],x.2)
-  | j+1 =>
-    let prev := scanNodes W s I D A T r j
-    let level := meterMap (splitDigits W s I D A T r j) prev.1
-    (level.1.map Prod.fst ++ level.1.map Prod.snd, prev.2 + level.2)
+    (r : Fin m) (L : Nat) : List TableBits × Nat :=
+  let x := initial W s D (zero : Vec m)
+  (Packed.Bits.Stream.jobs T L).foldl (fun prev p =>
+    let level := meterMap (splitDigits W s I D A p.2 r p.1) prev.1
+    (level.1.map Prod.fst ++ level.1.map Prod.snd, prev.2 + level.2)) ([x.1],x.2)
 
 theorem scanNodes_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (r : Fin m) (L : Nat) :
@@ -70,13 +69,16 @@ theorem scanNodes_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
       (Packed.Bits.scanNodes (uniform U) D (A.map BinaryColumn.decode) T r L) := by
   induction L with
   | zero =>
+    simp only [scanNodes, Packed.Bits.Stream.jobs_eq, List.range_zero, List.map_nil, List.foldl_nil]
     have h := initial_refines hd.half hu (zero : Vec m) (fun _ => Nat.two_pow_pos W)
     exact ⟨congrArg (fun a => [a]) h.1,h.2⟩
   | succ j ih =>
     have h := map_refines (pack s) (Prod.map (pack s) (pack s)) _ _
       (Packed.Bits.scanNodes (uniform U) D (A.map BinaryColumn.decode) T r j).1
       (fun x _ => splitDigits_refines hd hu A T r j x)
-    simp only [scanNodes, Packed.Bits.scanNodes, ih.1]
+    unfold scanNodes at ih
+    simp only [scanNodes, Packed.Bits.Stream.jobs_succ, List.foldl_append,
+      List.foldl_cons, List.foldl_nil, Packed.Bits.scanNodes, ih.1]
     refine ⟨?_,Nat.add_le_add ih.2 h.2⟩
     rw [h.1, List.map_append]
     simp only [List.map_map, Function.comp_def, Prod.map]

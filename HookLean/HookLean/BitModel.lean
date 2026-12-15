@@ -9,8 +9,8 @@ The units of the model are operations on binary strings and indexed
 tables. We use a deliberately uniform budget for a table operation. It
 pays for a coordinate scan, base conversion at a quadratic price in the
 address width, and reading, writing or adding signed integers. A lookup
-is charged for its address and contents. Digit matrices query individual
-input bits with a binary bit index. At an internal product node we charge
+is charged for its address and contents. The target stream supplies
+one column per digit, with a binary counter. At a product node we charge
 the multiplication separately from the access and accumulation budget.
 
 This is a model for the algorithms, independent of the representation
@@ -61,7 +61,7 @@ theorem covers_output (k n : Nat) : OutputBound.width k n ≤ word k n := by
   omega
 
 /-- A digit matrix uses the rank-dependent count width and a target
-index with at most `bits L` bits. -/
+position counter with at most `bits L` bits. -/
 def leafWord (k n : Nat) := base k * bits (bits n)
 
 def uniform (u : Nat) : Prices where

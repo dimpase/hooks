@@ -1,13 +1,14 @@
 import HookLean.SystemStore
+import HookLean.DigitStream
 import HookLean.PackedBitTables
 
 /-!
 # The complete binary vector scan
 
-The targets are read from the indexed bit buffer. Only the chosen bit
-of each coordinate is used. The same finishing primitive accepts a
-vector of selected bits, which also allows one bit to be replaced in
-each child of the hook tree.
+Digit positions arrive in sequence. The same finishing primitive accepts
+a vector of selected bits, which also allows one bit to be replaced in
+each child of the hook tree. Transposition is charged once by the plan
+setup, separately from the step charges.
 -/
 
 namespace HookLean.BitModel.Index
@@ -37,15 +38,15 @@ theorem control_le (hu : units W s m I ≤ U) : control W I ≤ U := by
   unfold control
   omega
 
-def step (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer)
+def step (W s I D : Nat) (A : List (BinaryColumn m)) (b : Vec m)
     (j : Nat) (X : TableBits) : TableBits × Nat :=
   let temp := prepare W s D (enabled A j) X
-  let out := pickTable W s I D (Packed.Bits.read (m := m) T j) temp.1
+  let out := pickTable W s I D b temp.1
   (out.1, temp.2 + out.2 + A.length * transfer W s + control W I)
 
 theorem step_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (j : Nat) (X : Array Int) :
-    Refines (pack s) (step W s I D A T j (pack s X))
+    Refines (pack s) (step W s I D A (Packed.Bits.read T j) j (pack s X))
       (Packed.meterPick (uniform U) D (A.map BinaryColumn.decode) (Packed.Bits.read T j) j X) := by
   have h := prepare_refines hd hu (enabled A j) X
   rw [enabled_eq] at h
@@ -55,22 +56,24 @@ theorem step_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
   exact ⟨hp.1, Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h.2 hp.2)
     (Nat.mul_le_mul_left _ (transfer_le hu))) (control_le hu)⟩
 
-def scanDigits (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) :
-    Nat → TableBits × Nat
-  | 0 => initial W s D (zero : Vec m)
-  | j+1 =>
-    let x := scanDigits W s I D A T j
-    let y := step W s I D A T j x.1
-    (y.1, x.2 + y.2)
+def scanDigits (W s I D : Nat) (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer)
+    (L : Nat) : TableBits × Nat :=
+  (Packed.Bits.Stream.jobs T L).foldl (fun x p =>
+    let y := step W s I D A p.2 p.1 x.1
+    (y.1, x.2 + y.2)) (initial W s D (zero : Vec m))
 
 theorem scanDigits_refines (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
     (A : List (BinaryColumn m)) (T : Packed.Bits.Buffer) (L : Nat) :
     Refines (pack s) (scanDigits W s I D A T L)
       (Packed.Bits.scanDigits (uniform U) D (A.map BinaryColumn.decode) T L) := by
   induction L with
-  | zero => exact initial_refines hd.half hu _ (fun _ => Nat.two_pow_pos W)
+  | zero =>
+    simp only [scanDigits, Packed.Bits.Stream.jobs_eq, List.range_zero, List.map_nil, List.foldl_nil]
+    exact initial_refines hd.half hu _ (fun _ => Nat.two_pow_pos W)
   | succ j ih =>
-    simp only [scanDigits, Packed.Bits.scanDigits, ih.1]
+    unfold scanDigits at ih
+    simp only [scanDigits, Packed.Bits.Stream.jobs_succ, List.foldl_append,
+      List.foldl_cons, List.foldl_nil, Packed.Bits.scanDigits, ih.1]
     have h := step_refines hd hu A T j
       (Packed.Bits.scanDigits (uniform U) D (A.map BinaryColumn.decode) T j).1
     exact ⟨h.1, Nat.add_le_add ih.2 h.2⟩
