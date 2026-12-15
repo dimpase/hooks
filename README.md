@@ -127,6 +127,10 @@ $$
 * [`arraySum_lists`](HookMathlib/HookMathlib/ListFormula.lean) equates
   the sum in the algorithm's enumeration order with the displayed sum,
   keeping multiplicities when distinct lists give the same character.
+  [`planPositions` and `planPositions_spec`](HookMathlib/HookMathlib/PlanBijection.lean)
+  match each permutation to one position in the executable plan list,
+  with the same coordinates and sign. The reindexing theorem
+  `sumPlans_permutations` works for any integer-valued summand.
 
 The underlying proofs are organised as follows.
 
@@ -141,6 +145,9 @@ The underlying proofs are organised as follows.
    groups triples of colourings by intersection array. In a sign cell
    of size at least two a [transposition cancels the stabilizer sum](HookMathlib/HookMathlib/OrbitWeight.lean).
    Every admissible orbit contributes $n!$.
+   [`arrayOrbits`, `tripleStabilizerIso` and `signed_orbit_term`](HookMathlib/HookMathlib/ArrayOrbits.lean)
+   give the orbit bijection, the product of symmetric groups on the
+   cells and the signed contribution of each individual orbit.
    [`Young.signedYoung_orbit_count`](HookMathlib/HookMathlib/YoungInductionSums.lean)
    states the identity for the induced modules.
 3. **Arrays, signs and carries.** [`Young.Arrays.recordsEquiv` and `assignmentEquiv`](HookMathlib/HookMathlib/ArrayEquiv.lean)

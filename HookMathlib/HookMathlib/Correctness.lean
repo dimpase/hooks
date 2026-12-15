@@ -1,7 +1,6 @@
 import HookLean.AllHooks
 import HookLean.TreeWork
-import HookMathlib.Kronecker
-import HookMathlib.SpechtExpansion
+import HookMathlib.ListAssignments
 
 /-!
 # Proposition 3.1 and the correctness assertions of Theorem 1.1
@@ -27,11 +26,13 @@ theorem signed_array_formula (μ ν ξ : Nat.Partition n) :
   simp only [specht_expansion]
 
 /-- **Theorem 1.1(i)**. The digit recurrence with signed additions and
-subtractions computes the complex Specht tensor multiplicity. -/
+subtractions computes the complex Specht tensor multiplicity. The plan
+bijection reindexes the three permutations, then the assignment
+bijection gives the signed array count of Proposition 3.1. -/
 theorem signedFormula_correct (μ ν ξ : Nat.Partition n) (hn : n ≠ 0) :
     Paired.signedFormula (axis μ) (axis ν) (axis ξ) n = (kronecker μ ν ξ : ℤ) :=
-  (signedFormula_arraySum hn (size_axis μ) (size_axis ν) (size_axis ξ)).trans
-    (signed_array_formula μ ν ξ).symm
+  (sumPlans_permutations μ ν ξ (fun x y z => contribution x y z n)).trans
+    (kronecker_permutation_carry μ ν ξ hn).symm
 
 /-- **Theorem 1.1(i)**. The balanced products over the bounded carry boxes
 give the same answer for every valid rank bound. -/

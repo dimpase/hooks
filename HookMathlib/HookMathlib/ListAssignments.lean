@@ -93,7 +93,6 @@ theorem kronecker_assignments (μ ν ξ : Nat.Partition n) (hbits : n < 2^(j+1))
   (sum_listWeight μ ν ξ).trans <|
     Fintype.sum_equiv (listAssignment μ ν ξ hbits) _ _ (listAssignment_weight hbits)
 
-
 private theorem sum_fixed (hbits : n < 2^(j+1)) (σ : LegPerm μ) (τ : LegPerm ν)
     (π : LegPerm ξ) :
     (∑ y : Records (permuted μ σ) (permuted ν τ) (permuted ξ π) n, signs y.val) =

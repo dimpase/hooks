@@ -1,6 +1,7 @@
 import HookLean
 import HookMathlib.Algorithm
 import HookMathlib.Appendix
+import HookMathlib.ArrayOrbits
 import HookMathlib.ArrayRecovery
 import HookMathlib.BinaryAlgorithm
 import HookMathlib.BinaryOptimal
@@ -44,6 +45,7 @@ import HookMathlib.Orthogonality
 import HookMathlib.OutputOptimal
 import HookMathlib.PaperExamples
 import HookMathlib.Partition
+import HookMathlib.PlanBijection
 import HookMathlib.PositiveExpansion
 import HookMathlib.Power
 import HookMathlib.QuasiBasic

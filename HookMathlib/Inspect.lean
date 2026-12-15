@@ -46,6 +46,9 @@ open HookLean
 #check Young.cell_invariants
 #check Young.list_invariants
 #check Young.signed_array_lists
+#check Young.planPositions
+#check Young.planPositions_spec
+#check Young.sumPlans_permutations
 #check Young.arraySum_lists
 #print Young.NaturalArray
 #check Young.entry_le_total
@@ -65,6 +68,13 @@ open HookLean
 #check Young.specht_expansion
 #check Young.specht_induced_expansion
 #check Young.signed_burnside
+#check Young.array_orbit_iff
+#check Young.arrayOrbits
+#check Young.tripleStabilizerIso
+#check Young.array_orbit_size
+#check Young.signed_orbit_term
+#check Young.allowedOrbitEquiv
+#check Young.allowed_orbit_count
 #check Young.signed_orbit_count
 #check Young.signedYoung_orbit_count
 #check Young.signed_array_formula
@@ -227,6 +237,11 @@ open HookLean
 #check Sparse.single_eq_jacobi_trudi
 #check Sparse.large_examples
 
+#print axioms Young.planPositions_spec
+#print axioms Young.sumPlans_permutations
+#print axioms Young.signed_orbit_term
+#print axioms Young.allowed_orbit_count
+#print axioms Young.signedFormula_correct
 #print axioms Young.specht_list_equiv
 #print axioms Young.kronecker_invariants
 #print axioms Young.cell_invariants

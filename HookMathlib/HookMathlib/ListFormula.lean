@@ -1,5 +1,5 @@
-import HookMathlib.Correctness
-import HookMathlib.MarginLists
+import HookMathlib.Kronecker
+import HookMathlib.PlanBijection
 
 /-!
 # Proposition 3.1 with the three lists of the paper
@@ -32,13 +32,36 @@ theorem signed_array_lists (μ ν ξ : Nat.Partition n) :
     Finset.sum_congr rfl fun T _ => ?_
   rw [← Finset.mul_sum, signed_orbit_count _ _ _ _ _ _ _ (margins_sum R), arrayNumber, mul_left_comm]
 
-/-- The executable order gives the same signed sum, including all
-multiplicities, as the three independent lists of the paper. -/
+private theorem regroup_sums {A B C : Type} [Fintype A] [Fintype B] [Fintype C]
+    {X : A → Type} {Y : B → Type} {Z : C → Type}
+    [∀ a, Fintype (X a)] [∀ b, Fintype (Y b)] [∀ c, Fintype (Z c)]
+    (F : (Σ a, X a) → (Σ b, Y b) → (Σ c, Z c) → ℤ) :
+    (∑ x, ∑ y, ∑ z, F x y z) =
+      ∑ a, ∑ b, ∑ c, ∑ i, ∑ j, ∑ k, F ⟨a,i⟩ ⟨b,j⟩ ⟨c,k⟩ := by
+  simp only [Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  conv =>
+    lhs
+    arg 2
+    ext i
+    rw [Finset.sum_comm]
+  rw [Finset.sum_comm]
+
+/-- Reindex the executable sum directly, using the bijection of
+permutations with plan positions before performing any cancellation. -/
 theorem arraySum_lists (μ ν ξ : Nat.Partition n) :
     arraySum (axis μ) (axis ν) (axis ξ) n =
       ∑ R : MarginList μ, ∑ S : MarginList ν, ∑ T : MarginList ξ,
-        epsilon R * epsilon S * epsilon T * (arrayNumber R S T : ℤ) :=
-  (signed_array_formula μ ν ξ).symm.trans (signed_array_lists μ ν ξ)
+        epsilon R * epsilon S * epsilon T * (arrayNumber R S T : ℤ) := by
+  rw [arraySum, sumPlans_permutations, regroup_sums]
+  simp only [arrayTerm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ =>
+    Finset.sum_congr rfl fun π _ => Finset.sum_congr rfl fun i _ =>
+      Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+  simp only [arrayNumber, margins, epsilon]
+  ac_rfl
 
 /-- An array with the three specified margins and sign-cell capacities. -/
 abbrev ArrayFor (R : MarginList μ) (S : MarginList ν) (T : MarginList ξ) :=

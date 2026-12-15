@@ -96,7 +96,7 @@ def intersectionEquiv (n : ℕ) (r : I → ℕ) (v : J → ℕ) (w : K → ℕ) 
   · intro f
     simp only [SplitSizes, HasMargins, profile_rows, profile_columns, profile_layers]
 
-private theorem weight_joint (f : Fin n → I × J × K)
+theorem weight_joint (f : Fin n → I × J × K)
     (s : I → Bool) (t : J → Bool) (u : K → Bool) (g : Perm (Fin n)) :
     weight f (jointSign s t u) g = weight (fun x => (f x).1) s g *
       weight (fun x => (f x).2.1) t g * weight (fun x => (f x).2.2) u g := by
