@@ -2,6 +2,7 @@ import HookLean
 import HookMathlib.Algorithm
 import HookMathlib.Appendix
 import HookMathlib.BinaryAlgorithm
+import HookMathlib.BinaryOptimal
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
 import HookMathlib.Correctness
