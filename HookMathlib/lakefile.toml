@@ -8,8 +8,14 @@ path = "../HookLean"
 
 [[require]]
 name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.36.0"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+
+# The head of TauCetiProject/TauCeti#55484 supplies the Giambelli theorem.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "969ab1633a51254a4f92808abe758ba3d9f66d78"
 
 [[lean_lib]]
 name = "HookMathlib"

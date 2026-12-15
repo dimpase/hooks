@@ -53,8 +53,7 @@ theorem triangle_correct (k : Nat) (f : Nat → Int) (x : Nat) :
   induction k generalizing f with
   | zero => rfl
   | succ k ih =>
-    rw [triangle, adjacent_samples, ih]
-    simp only [samples_length, triangle_step]
+    simp only [triangle, adjacent_samples, ih, samples_length, triangle_step]
     rw [diff_sub, diff_shift, diff]
 
 /-- A forward difference using the triangular table instead of recomputing
