@@ -66,8 +66,9 @@ theorem binary_rank (C : Nat) : RankBound (binaryFactor C) := by
   apply RankBound.mul (RankBound.states 72 39)
   unfold treeFactor
   dsimp only
-  unfold binaryRate base addressBits OutputBound.rate
+  unfold binaryRate
   with_reducible repeat' first
+    | exact base_rank
     | exact RankBound.self
     | exact RankBound.const _
     | apply RankBound.log

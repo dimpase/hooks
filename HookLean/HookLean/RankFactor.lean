@@ -69,12 +69,17 @@ theorem states (a b : Nat) : RankBound (fun k => 2^(a*k + bits k*(b*k))) := by
   exact Nat.pow_le_pow_right (by decide)
     (Nat.add_le_add_right (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)) _)
 
+theorem capacity : RankBound (fun k => 2^addressBits k) := by
+  simpa only [addressBits, Nat.pow_succ] using (states 24 15).mul (const 2)
+
 end RankBound
 
 /-- Build polynomial bounds from the closure lemmas without expanding powers. -/
 local macro "rank_bound" : tactic =>
   `(tactic| with_reducible repeat' first
     | exact RankBound.self
+    | assumption
+    | exact RankBound.capacity
     | exact RankBound.const _
     | exact RankBound.perms
     | exact RankBound.states _ _
@@ -84,8 +89,16 @@ local macro "rank_bound" : tactic =>
     | apply RankBound.pow)
 
 theorem base_rank : RankBound base := by
-  unfold base addressBits OutputBound.rate
-  rank_bound
+  unfold base
+  apply RankBound.add
+  · unfold localBase addressBits OutputBound.rate
+    rank_bound
+  · unfold Index.scanRate Index.passCost Index.stride
+    have ha : RankBound addressBits := by
+      unfold addressBits
+      rank_bound
+    unfold OutputBound.rate
+    rank_bound
 
 theorem setup_rank : RankBound setupFactor := by
   unfold setupFactor PlanWork.budget PlanWork.axisCost PlanWork.maxCompile
@@ -113,7 +126,7 @@ theorem fast_rank (C : Nat) : RankBound (fastFactor C) := by
   apply RankBound.mul (RankBound.states 72 39)
   unfold treeFactor
   dsimp only
-  unfold base addressBits OutputBound.rate
+  have hb := base_rank
   rank_bound
 
 /-- One constant works for all three algorithms simultaneously. -/

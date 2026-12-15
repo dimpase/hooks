@@ -57,6 +57,12 @@ open HookLean
 #check Packed.Bits.Stream.jobs_eq
 #check Packed.Bits.Stream.columns_cost
 #check Packed.Bits.stream_setup_le
+#check BitModel.Index.seek_spec
+#check BitModel.Index.load_refines
+#check BinaryWord.readMatrix_eq
+#check BitModel.Index.summand_access_le
+#check BitModel.Index.root_access_le
+#check BitModel.base_rank
 #check Binary.digits_decode
 #print BinaryWord.Contract
 #print BinaryWord.FastMultiplier

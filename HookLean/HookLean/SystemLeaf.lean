@@ -117,7 +117,10 @@ theorem leaves_spec (hd : Space W (2*D) m) (hu : units W s m I ≤ U)
 theorem units_leaf_length {k n N : Nat} (hm : m ≤ 6*k) (hN : N ≤ 8*k^3+3*k) :
     units (addressBits k) (N+2) m (bits (bits n)) ≤ leafWord k n := by
   apply Nat.le_trans _ (units_leaf k n hm)
-  exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by unfold OutputBound.rate; omega)) _
+  unfold units
+  have hs : N+2 ≤ OutputBound.rate k+2 := by unfold OutputBound.rate; omega
+  exact Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_left _ hs) _)
+    (Nat.mul_le_mul_left _ (Nat.add_le_add_right hs _))
 
 /- Small kernel evaluations of the same two-column example as DenseTree.
 The marked column cancels every positive total. The first transition

@@ -15,6 +15,7 @@ open Paired Packed TreeWork
 
 theorem word_ge_stream (k n : Nat) : 32 * bits n ≤ word k n := by
   apply Nat.mul_le_mul_right
+  apply Nat.le_trans _ (localBase_le k)
   have h := Nat.mul_pos (Nat.pow_pos (n := 2) (Nat.succ_pos (6*k)))
     (Nat.pow_pos (n := 2) (Nat.succ_pos (addressBits k)))
   exact Nat.le_mul_of_pos_right 32 (Nat.lt_of_lt_of_le h (Nat.le_add_right _ _))
@@ -43,6 +44,7 @@ theorem vector_read_le (k n m : Nat) (hm : m ≤ 6*k) :
   refine Nat.le_trans (Nat.mul_le_mul_left (2*m) hu) ?_
   rw [← Nat.mul_assoc (2*m), ← Nat.mul_assoc]
   apply Nat.mul_le_mul_right
+  apply Nat.le_trans _ (localBase_le k)
   have h₁ := Nat.le_mul_of_pos_left (6*k+1) (Nat.succ_pos (6*k))
   have h₂ := Nat.le_mul_of_pos_left A ha
   have h₃ : m*A ≤ (6*k+1)^2 * A^2 := by

@@ -68,7 +68,7 @@ private theorem rank_bound (hk : 0 < k) (hμ : rank μ ≤ k) (hν : rank ν ≤
   (Binary.bounds hx hy hz hk (by rwa [length_axis]) (by rwa [length_axis])
     (by rwa [length_axis])).2.2.2
 
-/-- **Theorem 1.1**, including normalization, indexed carry tables,
+/-- **Theorem 1.1**, including normalization, sequential carry-table reads,
 binary multiplication, summation, and emission of unsigned answers.
 Only the fast alternative uses the multiplier hypothesis. -/
 theorem binary_algorithm (C : ℕ) :

@@ -1,11 +1,12 @@
 import HookLean.BinaryMultiply
+import HookLean.TapeRead
 import HookLean.PackedProduct
 
 /-!
 # Matrix multiplication on fixed-width binary words
 
-The columns are stored in arrays. Each summand reads and sign-extends
-two entries and runs the supplied multiplication circuit. The partial
+The columns are stored consecutively. Each summand reads two entries
+by sequential scans, sign-extends them and runs the multiplier. The partial
 sum uses the verified ripple adder. The charge is accumulated from
 the individual calls, then bounded by the cube of the dimension times
 a per-summand cost.
@@ -29,6 +30,31 @@ def get (M : Matrix) (i j : Fin q) : Word :=
   simp only [get, store, Array.getElem?_ofFn, dite_eq_left j.isLt, dite_eq_left i.isLt,
     Option.getD_some]
 
+open BitModel.Index
+
+/-- Find the column and then the word within it. Both scans restart
+at the beginning. The width is used only for the charge. -/
+def readMatrix (s : Nat) (M : Matrix) (i j : Fin q) : Word × Nat :=
+  let col := seek (bits q) (q*s) #[] j.val M.toList
+  let row := seek (bits q) s [] i.val col.1.toList
+  (row.1,col.2+row.2)
+
+theorem readMatrix_eq (s : Nat) (M : Matrix) (i j : Fin q) :
+    (readMatrix s M i j).1 = get M i j := by
+  simp only [readMatrix, (seek_spec _ _ _ (index_width i)).1,
+    (seek_spec _ _ _ (index_width j)).1, Array.getElem?_toList, get]
+
+theorem readMatrix_le {W s a : Nat} (hq : q ≤ 2^W) (ha : a ≤ s)
+    (M : Matrix) (i j : Fin q) :
+    (readMatrix a M i j).2 ≤ 2*(passCost W*(s+1)) := by
+  rw [readMatrix, Nat.two_mul]
+  have hi := Nat.lt_of_lt_of_le i.isLt hq
+  have hj := Nat.lt_of_lt_of_le j.isLt hq
+  exact Nat.add_le_add
+    (seek_le _ _ (index_width j) (length_width hq) hj (Nat.mul_le_mul hq ha))
+    (seek_le _ _ (index_width i) (length_width hq) hi (Nat.le_trans ha
+      (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos W))))
+
 /-- Tabulation without repeating a call when reading its two fields. -/
 def tabulate {α : Type} (F : Fin q → α × Nat) : Array α × Nat :=
   let cells := Array.ofFn F
@@ -49,8 +75,8 @@ theorem tabulate_le {α : Type} (F : Fin q → α × Nat) (B : Nat)
     exact h i
 
 /-- The children have widths a and b. Zeroing the initial buffer
-costs s bit writes. The term U*s is the allowance for both indexed
-reads, sign extension and local data movement at precision s. -/
+costs s bit writes. The term U*s covers both sequential reads, sign
+extension and local data movement at precision s. -/
 def dotBits (mul : Multiplier) (U s a b : Nat) (v w : Fin q → Word) :
     List (Fin q) → Word × Nat
   | [] => (List.replicate s false, s)
@@ -84,7 +110,8 @@ theorem dotBits_spec (hf : Contract f price) (U s a b : Nat)
 /-- Evaluate every entry in column-major order. -/
 def matBits (mul : Multiplier) (q U s a b : Nat) (A B : Matrix) : Matrix × Nat :=
   tabulate fun j : Fin q => tabulate fun i : Fin q =>
-    dotBits mul U s a b (get A i) (fun k => get B k j) (List.finRange q)
+    dotBits mul U s a b (fun k => (readMatrix a A i k).1)
+      (fun k => (readMatrix b B k j).1) (List.finRange q)
 
 def Bounded (a : Nat) (A : Mat q) := ∀ i j, bits (A i j).natAbs + 1 ≤ a
 
@@ -105,8 +132,9 @@ theorem matBits_spec (hf : Contract f price) (U s a b : Nat)
       Nat.mul_add q _ s]
     have := Nat.le_mul_of_pos_left s (Nat.zero_lt_of_lt i.isLt)
     omega
+  simp only [matBits, readMatrix_eq]
   constructor
-  · simp only [matBits,tabulate_first,store]
+  · simp only [tabulate_first,store]
     apply congrArg Array.ofFn
     funext j
     apply congrArg Array.ofFn

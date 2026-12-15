@@ -30,6 +30,7 @@ import HookLean.SparseInput
 import HookLean.SparseTree
 import HookLean.StateBound
 import HookLean.Sweep
+import HookLean.TapeRead
 import HookLean.TreeWork
 import HookLean.Triangle
 import HookLean.Univariate

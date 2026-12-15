@@ -1,12 +1,13 @@
 import HookLean.SystemPrices
 import HookLean.BinaryAdd
+import HookLean.TapeRead
 
 /-!
 # Refining the dense slot operations
 
-The table is an indexed array of fixed-width signed words. Access to
-an indexed block charges for communicating the address and transferring
-the block, including the zero block for out-of-range indices. A test
+The table is an array of fixed-width signed words, viewed as a
+sequence in storage order. A successful load scans to the block by a
+binary countdown. A failed bounds check transfers a zero block. A test
 of the shifted address is followed by a second read only on success.
 The precision is fixed throughout a scan, so the refinement statements
 hold modulo the chosen word width. The width bounds on the mathematical
@@ -37,7 +38,8 @@ def load (W s D : Nat) (T : TableBits) (w : Vec m) : Word × Nat :=
   let b := inside W D w
   if b.1 then
     let z := index W D w
-    (T[z.1]?.getD (encode s 0), b.2 + z.2 + transfer W s)
+    let y := seek W s (encode s 0) z.1 T.toList
+    (y.1, b.2 + z.2 + transfer W s + y.2)
   else (encode s 0, b.2 + transfer W s)
 
 theorem load_refines (hd : Space W D m) (hu : units W s m I ≤ U)
@@ -46,9 +48,14 @@ theorem load_refines (hd : Space W D m) (hu : units W s m I ≤ U)
   have hc := lookup_le hu D w
   have hb := inside_result hd.digit w hw
   by_cases h : ∀ i, w i < D
-  · simp only [Refines, load, hb.mpr h, ↓reduceIte, index_result hd.pos hd.digit hd.box w h,
-      pack, Array.getElem?_map, Option.getD_map, lookup, ite_eq_left h, true_and]
-    exact hc
+  · have hi := Nat.lt_of_lt_of_le (address_lt D hd.pos w h) hd.box
+    have hs := seek_spec s (encode s 0) (pack s T).toList hi
+    have hp := word_seek_le (r := s) (encode s 0) (pack s T).toList hi
+    simp only [Refines, load, hb.mpr h, ↓reduceIte, index_result hd.pos hd.digit hd.box w h,
+      hs.1, Array.getElem?_toList, lookup, ite_eq_left h]
+    constructor
+    · simp only [pack, Array.getElem?_map, Option.getD_map]
+    · exact Nat.le_trans (Nat.add_le_add_left hp _) hc
   · simp only [Refines, load, mt hb.mp h, Bool.false_eq_true, ↓reduceIte, lookup, ite_eq_right h, true_and]
     omega
 
@@ -102,7 +109,7 @@ theorem basis_refines (hu : units W s m I ≤ U) (u w : Vec m)
     (shift_result u w hu' hw).1, he]
   split <;> rfl
 
-/-- One pass of moving selected bits into position, then an indexed read. -/
+/-- One pass of moving selected bits into position, then a sequential read. -/
 def pickSlot (W s I D : Nat) (b : Vec m) (T : TableBits) (c : Vec m) : Word × Nat :=
   let xs := Array.ofFn fun i => b i + 2*c i
   let t := load W s (2*D) T (fun i : Fin m => xs[i.val]?.getD 0)

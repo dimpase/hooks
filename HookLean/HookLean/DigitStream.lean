@@ -143,7 +143,8 @@ theorem within_setup {m k L : Nat} (hp : 0 < L) (hm : m ≤ 6*k) (b : Carry.Vec 
   apply (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr
   rw [Nat.mul_right_comm, Nat.mul_right_comm 16, show 16*2 = 32 by decide]
   apply Nat.mul_le_mul_right
-  unfold BitModel.base
+  apply Nat.le_trans _ (BitModel.localBase_le k)
+  unfold BitModel.localBase
   apply Nat.mul_le_mul_left
   exact Nat.le_trans (Nat.pow_le_pow_left (Nat.add_le_add_right hm 1) 2)
     (Nat.le_trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos (Nat.succ_pos _)))

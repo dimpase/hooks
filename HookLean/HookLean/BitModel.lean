@@ -5,11 +5,11 @@ import HookLean.PlanWork
 /-!
 # A bit-charge model for the stored algorithms
 
-The units of the model are operations on binary strings and indexed
-tables. We use a deliberately uniform budget for a table operation. It
-pays for a coordinate scan, base conversion at a quadratic price in the
-address width, and reading, writing or adding signed integers. A lookup
-is charged for its address and contents. The target stream supplies
+The units of the model are operations on binary strings and tables.
+The uniform budget covers a coordinate scan, base conversion at a
+quadratic price in the address width, and reading, writing or adding
+signed integers. The allowance for a read covers sequential scans of
+the local carry tables and matrices. The target stream supplies
 one column per digit, with a binary counter. At a product node we charge
 the multiplication separately from the access and accumulation budget.
 
@@ -45,11 +45,37 @@ theorem plan_address {d e f k : Nat} (hk : 0 < k)
   unfold addressBits bits
   omega
 
+namespace Index
+
+/-- One block visit with a binary counter and allowance for a return pass. -/
+def stride (W r : Nat) := 12*W + 4*r + 8
+
+/-- A full scan through up to `2^W` blocks. A block may be a whole
+matrix column. Multiply by the precision to allow for its word lengths. -/
+def passCost (W : Nat) := 2^W * stride (W+1) (2^W)
+
+/-- Two matrix reads, each with a column and a row, and enough slack
+to count even a zero-width word. -/
+def scanRate (W : Nat) := 8*passCost W
+
+theorem scanRate_mono {W V : Nat} (h : W ≤ V) : scanRate W ≤ scanRate V := by
+  have hp := Nat.pow_le_pow_right (by decide : 0 < 2) h
+  apply Nat.mul_le_mul_left
+  exact Nat.mul_le_mul hp (by unfold stride; omega)
+
+end Index
+
 /-- The first term charges index operations for at most `6k` coordinates,
 allowing repeated digit decoding. The second charges signed data movement,
 phase evaluation and additions. The constant is a choice of cost units. -/
-def base (k : Nat) :=
+def localBase (k : Nat) :=
   32 * ((6*k+1)^2 * (addressBits k+1)^2 + (6*k+1)*(OutputBound.rate k+2))
+
+/-- The sequential scans cost a further factor depending only on rank. -/
+def base (k : Nat) :=
+  localBase k + Index.scanRate (addressBits k) * (OutputBound.rate k + 3)
+
+theorem localBase_le (k : Nat) : localBase k ≤ base k := Nat.le_add_right _ _
 
 /-- Common budget for a vector or list operation on full-width counts. -/
 def word (k n : Nat) := base k * bits n
@@ -57,7 +83,8 @@ def word (k n : Nat) := base k * bits n
 theorem covers_output (k n : Nat) : OutputBound.width k n ≤ word k n := by
   have h₁ := Nat.le_mul_of_pos_left (OutputBound.rate k+2) (show 0 < 6*k+1 by omega)
   apply Nat.mul_le_mul_right
-  unfold base
+  apply Nat.le_trans _ (localBase_le k)
+  unfold localBase
   omega
 
 /-- A digit matrix uses the rank-dependent count width and a target

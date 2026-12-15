@@ -181,7 +181,8 @@ Every transition reads and writes one symbol per tape and moves each
 head by at most one cell. The [low-half proof](HookLean/HookLean/UnsignedProduct.lean)
 shows why no extra sign assumptions are needed. The machine is an
 explicit parameter only for multiplication. The rest of the algorithm
-continues to use indexed storage.
+uses a bit model with sequential scans and indexed operations on
+small working arrays.
 
 All three programs read the target digits in sequence. The
 [transpose](HookLean/HookLean/DigitStream.lean) merges one row at a time.
@@ -190,8 +191,16 @@ setup. The current column contains $m$ bits. A hook level shares the
 column across all its nodes, and a digit matrix shares it across all
 its starting states. No indexed access by digit position is needed.
 
-The [indexed bit model](HookLean/HookLean/BitModel.lean) assigns prices to
-binary string and indexed table operations. It includes [input normalisation](HookLean/HookLean/Input.lean),
+The [table reader](HookLean/HookLean/TapeRead.lean) decrements a
+binary address once per record, including the return pass in the
+price. [Carry-table loads](HookLean/HookLean/SystemSlot.lean) scan
+words. [Matrix reads](HookLean/HookLean/PackedMul.lean) scan columns,
+then words within a column. The extra cost depends on the address
+bound $W=24k+15k b(k)+1$. Both dimensions are at most $2^W$, so the
+[larger rank factor](HookLean/HookLean/RankFactor.lean) still fits $K$.
+
+The [bit model](HookLean/HookLean/BitModel.lean) assigns prices to
+binary string, sequential access and local indexed operations. It includes [input normalisation](HookLean/HookLean/Input.lean),
 [permutation plans](HookLean/HookLean/PlanWork.lean), [address widths, transfers and guards](HookLean/HookLean/SystemPrices.lean),
 [digit updates](HookLean/HookLean/SystemRun.lean), [matrix access and splitting](HookLean/HookLean/BinaryAccess.lean),
 [signed arithmetic](HookLean/HookLean/BinaryAdd.lean) and [output formatting](HookLean/HookLean/Output.lean).

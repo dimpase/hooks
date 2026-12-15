@@ -4,10 +4,11 @@ import HookMathlib.BinaryOptimal
 /-!
 # Theorem 1.1 with a scalar machine hypothesis
 
-Only the last bound needs an assumption about fast multiplication.
+Only the fast bound needs an assumption about fast multiplication.
 The hypothesis is stated entirely in terms of ordinary natural numbers
 and a fixed, finite-control deterministic machine on binary tapes.
-The carry algorithm continues to use indexed bit storage.
+The carry algorithm charges sequential table scans and uses indexed
+access on local working arrays.
 -/
 
 noncomputable section

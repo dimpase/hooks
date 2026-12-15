@@ -46,7 +46,7 @@ theorem carry_space (hk : 0 < k) (hm : m ≤ 6*k) :
 
 /-- A budget shared by the individual fields of `Dense.Prices`. -/
 def units (W s m I : Nat) : Nat :=
-  32*((m+1)*(W+1)^2) + 8*((m+1)*I) + 16*s
+  32*((m+1)*(W+1)^2) + 8*((m+1)*I) + 16*s + scanRate W*(s+1)
 
 def transfer (W s : Nat) := 2*W + 2*s + 4
 
@@ -65,8 +65,12 @@ theorem units_le {t : Nat} (ht : 0 < t) (hw : W ≤ addressBits k) (hm : m ≤ 6
       (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))) hi
   have h₃ : s ≤ (6*k+1)*(OutputBound.rate k+2)*t :=
     Nat.le_trans hs (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
-  rw [units, base, Nat.mul_assoc 32 _ t, Nat.add_mul _ _ t]
-  omega
+  rw [units, base, Nat.add_mul _ _ t]
+  apply Nat.add_le_add
+  · rw [localBase, Nat.mul_assoc 32 _ t, Nat.add_mul _ _ t]
+    omega
+  · rw [Nat.mul_assoc, Nat.succ_mul (OutputBound.rate k + 2)]
+    exact Nat.mul_le_mul (scanRate_mono hw) (by omega)
 
 theorem units_word (k n : Nat) (hm : m ≤ 6*k) :
     units (addressBits k) (OutputBound.width k n) m (bits n) ≤ word k n :=
@@ -101,7 +105,7 @@ theorem state_le (i : Fin (D^m)) : (state W D i).2 ≤ U := by
 
 include h in
 theorem lookup_le (D : Nat) (w : Vec m) :
-    (inside W D w).2 + (index W D w).2 + transfer W s ≤ U := by
+    (inside W D w).2 + (index W D w).2 + transfer W s + scanRate W*(s+1) ≤ U := by
   rw [inside_cost, index_cost]
   unfold transfer units at *
   simp only [Nat.pow_two, Nat.mul_add, Nat.add_mul, Nat.one_mul, Nat.mul_one] at h ⊢
