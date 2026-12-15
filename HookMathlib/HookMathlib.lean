@@ -12,3 +12,5 @@ import HookMathlib.Partition
 import HookMathlib.Power
 import HookMathlib.S3
 import HookMathlib.Standard
+import HookMathlib.Correctness
+import HookMathlib.YoungInductionExpansion
