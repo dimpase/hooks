@@ -439,12 +439,15 @@ inner products for 1,100 unordered triples and 1,461 hook values through
 size seven. It also checks balanced products, malformed inputs and the
 large two-row examples with $s=2^{128}+3$ and $s=2^{1000}+3$. Use
 `--through 8` to check 3,124 triples and 3,485 hook values through size eight.
-For all 8,084 unordered triples in **both** single-coefficient modes and
-7,670 hook values through size nine, run the longer test below. Adjust
-the number of parallel calculator processes with `--jobs`.
+The longer runs below check every unordered triple in **both**
+single-coefficient modes. Through size nine this covers 8,084 triples
+and 7,670 hook values. Through size ten the totals are 21,328 triples and
+16,700 hook values. Adjust the number of parallel calculator processes
+with `--jobs`.
 
 ```sh
 python3 check_sparse.py --through 9 --tree-through 9 --jobs 5
+python3 check_sparse.py --through 10 --tree-through 10 --jobs 5
 ```
 
 These tests compare the exact output lines with values computed
