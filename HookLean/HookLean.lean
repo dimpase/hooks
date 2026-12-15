@@ -12,6 +12,7 @@ import HookLean.Orders
 import HookLean.OutputBound
 import HookLean.Paired
 import HookLean.Products
+import HookLean.RankFactor
 import HookLean.SampleBound
 import HookLean.StateBound
 import HookLean.Sweep
