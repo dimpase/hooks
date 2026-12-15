@@ -1,7 +1,10 @@
 import HookLean
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
+import HookMathlib.Correctness
+import HookMathlib.ExpansionJT
 import HookMathlib.Frobenius
+import HookMathlib.HookFormula
 import HookMathlib.HookPolynomial
 import HookMathlib.Index
 import HookMathlib.Integral
@@ -10,7 +13,10 @@ import HookMathlib.Multiplicity
 import HookMathlib.Orthogonality
 import HookMathlib.Partition
 import HookMathlib.Power
+import HookMathlib.Rank
 import HookMathlib.S3
 import HookMathlib.Standard
-import HookMathlib.Correctness
+import HookMathlib.Stored
+import HookMathlib.Transpose
+import HookMathlib.TwoRow
 import HookMathlib.YoungInductionExpansion

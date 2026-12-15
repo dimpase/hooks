@@ -9,6 +9,7 @@ import HookLean.Factorial
 import HookLean.Grid
 import HookLean.JacobiTrudi
 import HookLean.Orders
+import HookLean.OutputBound
 import HookLean.Paired
 import HookLean.Products
 import HookLean.SampleBound
