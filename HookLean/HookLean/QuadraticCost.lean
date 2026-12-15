@@ -60,10 +60,10 @@ theorem treeLength_square (n : Nat) : treeLength n ≤ 3*(bits n)^2 := by
   rw [treeLength, Nat.pow_two (bits n), ← Nat.mul_assoc, Nat.mul_comm 3 (bits n), Nat.mul_assoc]
   exact Nat.mul_le_mul_left _ (bits_square (Nat.succ_pos _))
 
-theorem cost_split (C k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) :
-    (fast (tariff (squarePrice C) (leafWord k n)) k hk a b c n).2 =
+theorem cost_split_at (p : Nat → Nat) (k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) :
+    (fast (tariff p (leafWord k n)) k hk a b c n).2 =
       (fast (tariff (fun s => 0*s*bits s) (leafWord k n)) k hk a b c n).2 +
-        allWork (squarePrice C) k hk a b c n := by
+        allWork p k hk a b c n := by
   dsimp only [fast]
   rw [Nat.add_assoc]
   apply congrArg (Nat.add _)
@@ -71,6 +71,12 @@ theorem cost_split (C k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) :
   intro s
   simp only [internal, tariff, Nat.zero_mul]
   omega
+
+theorem cost_split (C k : Nat) (hk : 0 < k) (a b c : Axis) (n : Nat) :
+    (fast (tariff (squarePrice C) (leafWord k n)) k hk a b c n).2 =
+      (fast (tariff (fun s => 0*s*bits s) (leafWord k n)) k hk a b c n).2 +
+        allWork (squarePrice C) k hk a b c n :=
+  cost_split_at _ _ hk _ _ _ _
 
 def quadraticFactor (C k : Nat) :=
   binaryFactor 0 k * 3 + 2^(72*k+bits k*(39*k)) * squareFactor C k

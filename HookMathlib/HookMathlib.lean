@@ -30,6 +30,7 @@ import HookMathlib.HookTriangle
 import HookMathlib.Index
 import HookMathlib.Integral
 import HookMathlib.InvariantTensors
+import HookMathlib.Karatsuba
 import HookMathlib.ListAssignments
 import HookMathlib.ListFormula
 import HookMathlib.LossMiddle

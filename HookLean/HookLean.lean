@@ -22,6 +22,7 @@ import HookLean.ForwardRoute
 import HookLean.Grid
 import HookLean.Input
 import HookLean.JacobiTrudi
+import HookLean.KaratsubaCost
 import HookLean.LaneHooks
 import HookLean.MachineMultiply
 import HookLean.Orders

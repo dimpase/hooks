@@ -9,7 +9,9 @@ identifies the signed array sum with the dimension of a space of maps
 between **complex Specht modules**. The [binary algorithms of Theorem 1.1](HookMathlib/HookMathlib/StreamAlgorithm.lean)
 compute that dimension and the full hook list. Correctness is unconditional.
 The resource bounds use an explicit model of indexed bit operations. The
-faster bound for one coefficient has a multiplication hypothesis.
+quasilinear multiplication estimate is an explicit hypothesis of the
+fastest bound. A verified Karatsuba implementation gives an
+unconditional subquadratic bound for one coefficient.
 
 ## Build and audit
 
@@ -247,10 +249,11 @@ all sizes and rank bounds for a fixed multiplication constant $C$.
 | Program | Upper bound on charge | Arithmetic on counts |
 |---|---|---|
 | `Binary.single` | $K L^2$ | Signed additions and subtractions |
+| `Binary.fast karatsuba` | $K 3^{b(L)}$ | Balanced products with the verified three-product recursion |
 | `Binary.fast f` | $K L b(L)^2$ | Balanced products with `BinaryWord.FastMultiplier f C` |
 | `Binary.hooks` | $K n L$ | Shared digit prefixes, signed additions and subtractions |
 
-The three `BitStream` programs have these same bounds with a possibly
+The corresponding `BitStream` programs have these same bounds with a possibly
 larger $A$. [`stream_machine`, `stream_schoolbook` and `stream_list_optimal`](HookMathlib/HookMathlib/StreamCosts.lean)
 give the two balanced multiplication options and Corollary 1.5 for the
 encoded strings. For $n\ge 28$ there is a rank-two example whose output
@@ -276,6 +279,18 @@ proves correctness and an unconditional $K L^2$ charge bound for the
 balanced algorithm. The [sum of squared block lengths](HookLean/HookLean/QuadraticTree.lean)
 is at most $3L^2$, including odd splits. The project does not implement
 a quasilinear multiplier.
+
+The [Karatsuba multiplier](HookLean/HookLean/Karatsuba.lean) pads its
+operands to $2^d+2$ bits. Each recursive call gets exactly $2^{d-1}+2$
+bits, allowing a carry in the sum of two halves. The
+[scalar recursion](HookLean/HookLean/KaratsubaRec.lean) and
+[matrix tree](HookLean/HookLean/KaratsubaTree.lean) give a bound of
+$K 3^{b(L)}$, of order $K L^{\log_2 3}$.
+[`Young.stream_karatsuba` and `stream_subquadratic`](HookMathlib/HookMathlib/Karatsuba.lean)
+prove the charge bound on a single binary string and its uniform
+little-o consequence. For fixed rank bound and any positive integer
+$B$, the total charge is eventually less than $L^2/B$ for every triple.
+This result supplements the two estimates in Theorem 1.1(i).
 
 [`Young.binary_machine_algorithm`](HookMathlib/HookMathlib/MachineAlgorithm.lean)
 gives the same three bounds with the paper's ceiling logarithms. Its
@@ -390,11 +405,14 @@ With Python 3.10 or newer, run the following in `HookLean` after building.
 
 ```sh
 lake env lean --run Compute.lean 2,2 3,1 3,1
+lake env lean --run CheckMultiply.lean
 python3 check_rows.py
 python3 check_sparse.py
 ```
 
-The first command prints `1` by interpolation. The row test compares all
+The first command prints `1` by interpolation. The second checks 1,454
+signed and unsigned products, including word widths around powers of two.
+The row test compares all
 3,582 character entries through size ten to a Murnaghan–Nakayama recursion.
 The sparse test compares the compiled calculator with independent character
 inner products for 1,100 unordered triples and 1,461 hook values through

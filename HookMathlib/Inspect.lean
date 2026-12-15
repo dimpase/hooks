@@ -116,12 +116,18 @@ open HookLean
 #print BinaryWord.Contract
 #print BinaryWord.FastMultiplier
 #check BinaryWord.schoolbook_contract
+#check BinaryWord.Karatsuba.multiply_spec
+#check BinaryWord.Karatsuba.full_contract
+#check BinaryWord.karatsuba_contract
+#check TreeWork.compute_kara
+#check TreeWork.kara_subquadratic
 #check BinaryWord.unsigned_prefix
 #print BitMachine.Machine.Multiplies
 #print BitMachine.Machine.Fast
 #check BitMachine.Machine.Fast.contract
 #check Young.binary_schoolbook
 #check Young.binary_schoolbook_algorithm
+#check Young.binary_karatsuba_algorithm
 #check Young.input_size
 #check Young.bits_eq_clog
 #check Young.binary_single_boxes
@@ -148,6 +154,8 @@ open HookLean
 #check Young.stream_algorithm
 #check Young.stream_machine
 #check Young.stream_schoolbook
+#check Young.stream_karatsuba
+#check Young.stream_subquadratic
 #check Young.stream_list_optimal
 
 -- Theorems 1.2 and 5.3, Corollary 5.1 and Proposition 6.1
@@ -279,6 +287,8 @@ open HookLean
 #print axioms Young.stream_algorithm
 #print axioms Young.stream_machine
 #print axioms Young.stream_schoolbook
+#print axioms Young.stream_karatsuba
+#print axioms Young.stream_subquadratic
 #print axioms Young.stream_list_optimal
 #print axioms Extremal.Q_quasiperiod_iff
 #print axioms Young.quartic_equality
