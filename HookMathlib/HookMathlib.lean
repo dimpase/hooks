@@ -50,5 +50,11 @@ import HookMathlib.Standard
 import HookMathlib.Stored
 import HookMathlib.Transpose
 import HookMathlib.TwoRow
+import HookMathlib.WedgeBlocks
+import HookMathlib.WedgeHom
+import HookMathlib.WedgeLines
+import HookMathlib.WedgePermutation
+import HookMathlib.WedgeStandard
+import HookMathlib.WedgeSubset
 import HookMathlib.YoungDoubleCosets
 import HookMathlib.YoungInductionExpansion

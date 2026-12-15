@@ -131,6 +131,17 @@ give the corresponding Hom dimensions and the Littlewood–Richardson
 multiplicity. `Young.restricted_equiv` gives the two-block restriction of
 a complex Specht module.
 
+For §§6–7, [`Young.permWedge_induced`](HookMathlib/HookMathlib/WedgePermutation.lean)
+identifies each exterior power of the permutation module with induction
+of a sign line. [`Young.stdWedge_specht`](HookMathlib/HookMathlib/WedgeStandard.lean)
+identifies each exterior power of the coordinate-sum-zero submodule with
+the corresponding hook Specht module.
+[`Young.permWedge_series`](HookMathlib/HookMathlib/WedgeHom.lean) proves
+the graded Hom identity, including its top coefficient. The
+[trivial and sign lines](HookMathlib/HookMathlib/WedgeLines.lean) and
+[`Young.permWedge_matrix_series`](HookMathlib/HookMathlib/WedgeBlocks.lean)
+give the contribution $X^{w(M)}(1+X)^{h(M)}$ of a single matrix.
+
 ## Theorem 1.1 and costs
 
 [`Young.binary_algorithm`](HookMathlib/HookMathlib/BinaryAlgorithm.lean)

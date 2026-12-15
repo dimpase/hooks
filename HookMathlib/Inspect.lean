@@ -74,6 +74,16 @@ open HookLean
 #check Young.binary_list_optimal
 
 -- Theorems 1.2 and 5.3, Corollary 5.1 and Proposition 6.1
+#check Young.permRep_split
+#check Young.permWedge_induced
+#check Young.stdWedge_specht
+#check Young.stdWedge_kronecker
+#check Young.permWedge_hom
+#check Young.permWedge_series
+#check Young.permWedge_trivial_series
+#check Young.permWedge_sign_series
+#check Young.permWedge_signed_series
+#check Young.permWedge_matrix_series
 #check Young.exterior_identity
 #check Young.hook_polynomial
 #check Young.hook_formula
