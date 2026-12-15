@@ -1,0 +1,6 @@
+name = "HookLean"
+version = "0.1.0"
+defaultTargets = ["HookLean"]
+
+[[lean_lib]]
+name = "HookLean"

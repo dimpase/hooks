@@ -1,0 +1,1905 @@
+% Build with latexmk -pdf Hook_constituents.tex (biblatex and Biber).
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,textwidth=6.25in,textheight=8.72in,headheight=15pt,
+            headsep=17pt,footskip=29pt,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype,booktabs,fancyhdr,needspace}
+% Keep repeated pdfLaTeX builds independent of the build date and directory.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{1E4058}
+\definecolor{teal}{HTML}{00675E}
+\definecolor{rust}{HTML}{934622}
+\usepackage[backend=biber,style=numeric,sorting=nyt,doi=false,maxbibnames=9]{biblatex}
+\addbibresource{Hook_constituents.bib}
+% Cite editions and numbered results verbatim, without automatic page prefixes.
+\DeclareFieldFormat{postnote}{#1}
+\setlength{\bibitemsep}{2.3pt plus 1pt minus 1pt}
+% Link titles to the published versions. Keep separate links for preprints.
+\DeclareFieldFormat[article,book,inproceedings,incollection,misc]{title}{%
+  \iffieldundef{doi}
+    {\iffieldundef{url}{\mkbibemph{#1}}{\href{\thefield{url}}{\mkbibemph{#1}}}}
+    {\href{https://doi.org/\thefield{doi}}{\mkbibemph{#1}}}}
+\DeclareFieldFormat{url}{\iffieldundef{doi}{}{\href{#1}{Author's version}}}
+\DeclareFieldFormat{eprint:arxiv}{\href{https://arxiv.org/abs/#1}{\mbox{arXiv:#1}}}
+\DeclareFieldFormat{journaltitle}{#1\isdot}
+\DeclareFieldFormat[article]{volume}{\mkbibbold{#1}}
+\DeclareFieldFormat[article]{eid}{Art.~#1}
+\renewbibmacro*{in:}{\ifentrytype{article}{}{\printtext{\bibstring{in}\intitlepunct}}}
+\usepackage[colorlinks,linkcolor=ink,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Kronecker coefficients for partitions of bounded Durfee rank},
+ pdfauthor={Nicholas Coleman and Dima Pasechnik},
+ pdfkeywords={Kronecker coefficients, Durfee rank, fixed-parameter tractability, double hooks}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\scshape Coleman and Pasechnik}
+\fancyhead[R]{\small\itshape Kronecker coefficients and Durfee rank}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\clubpenalty=7000 \widowpenalty=7000 \displaywidowpenalty=7000
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{conj}[theorem]{Conjecture}
+\newcommand{\K}{2^{O(k\log(k+1))}}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Hom}{Hom}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\HH}[1]{H_{#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Kronecker coefficients for partitions\\[2pt]of bounded Durfee rank\par}
+\vspace{10pt}
+{\large \href{mailto:ncole.gresearch@gmail.com}{\color{black}Nicholas Coleman}
+ \qquad Dima Pasechnik\par}
+\end{center}
+
+\begin{abstract}
+Let $\lambda,\mu,\nu$ be partitions of $n$ of Durfee rank at most $k$,
+given by their Frobenius coordinates in binary, and let
+$L=\lceil\log_2(n+1)\rceil$. We compute the Kronecker coefficient
+$g(\lambda,\mu,\nu)$ in $\K L\log^2(L+1)$ bit operations.
+A signed sum over three-dimensional arrays reduces the problem to
+tracking at most $6k$ carries in binary addition. For a fixed pair of
+partitions we compute the multiplicities of all $n$ hooks together in
+$\K nL$ bit operations. For each fixed $k\ge2$ this is optimal in $n$
+for explicit binary output. We prove a sharp quartic bound for two
+double hooks and characterize equality. For general $k$ the largest
+multiplicity of a hook with shorter arm or leg of length $b$ has order
+$(b+1)^{2k(k-1)}$. The array formula also proves a conjecture of Pak
+and Panova on simultaneous growth of rows and columns.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+A partition $\lambda\vdash n$ is a weakly decreasing list of positive
+integers with sum $n$. Its Young diagram has $\lambda_i$ boxes in row
+$i$, and exponents denote repeated parts \cite[I, \S1]{Macdonald}.
+The complex Specht modules $S^\lambda$ \cite[\S7.1]{JK} give all
+irreducible representations of $S_n$ up to isomorphism \cite[Thm.~4.3]{FH}.
+The \emph{Kronecker coefficient}
+\[
+ g(\lambda,\mu,\nu)=
+ \dim\Hom_{S_n}\bigl(S^\nu,S^\lambda\otimes S^\mu\bigr),
+ \qquad \lambda,\mu,\nu\vdash n ,
+\]
+is the multiplicity of $S^\nu$ for the diagonal action of $S_n$.
+It is symmetric in all three arguments \cite[I, \S7, pp.~115--116]{Macdonald}.
+
+The \emph{Durfee rank} $d=d(\lambda)=\max\{i:\lambda_i\ge i\}$ is
+the side length of the largest square in the diagram
+\cite[\S1.8, Fig.~1.18]{Stanley}. A diagram with many rows and columns
+can have very small rank. Indeed, a \emph{hook}
+$\HH a=(n-a,1^a)$, $0\le a<n$, has rank one for every leg length $a$.
+Writing $\lambda'_i$ for the length of column $i$, the
+\emph{Frobenius coordinates} \cite[I, \S1, p.~3]{Macdonald} are the
+arm and leg lengths at the diagonal boxes,
+\[
+ (p_1,\ldots,p_d\mid q_1,\ldots,q_d),\qquad
+ p_i=\lambda_i-i,\qquad q_i=\lambda'_i-i .
+\]
+Thus $\HH a$ has coordinates $(n-1-a\mid a)$, excluding the corner
+\cite[VI, \S6, p.~337]{Macdonald}. Put $L=\lceil\log_2(n+1)\rceil$,
+the bit length of $n$. We count bit operations.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $n,k\ge1$. The inputs are partitions of $n$ of Durfee rank at most
+$k$, specified by binary Frobenius coordinates.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item[\textup{(i)}] Given $\lambda,\mu,\nu$, one can compute
+$g(\lambda,\mu,\nu)$ in $\K L^2$ bit operations using additions and
+subtractions for the counts, or in $\K L\log^2(L+1)$ bit operations
+using fast integer multiplication.
+\item[\textup{(ii)}] Given $\lambda,\mu$, one can list
+$\bigl(g(\lambda,\mu,\HH a)\bigr)_{a=0}^{n-1}$ in $\K nL$ bit
+operations, writing each entry in binary.
+\end{enumerate}
+All algorithms are deterministic. The constants in the exponents
+are independent of $n$ and $k$.
+\end{theorem}
+
+\subsection{The computational problem}\label{sec:context}
+Theorem~\ref{thm:main}(i) makes the problem \emph{fixed-parameter
+tractable} in the Durfee rank. This means that the running time is
+bounded by a function of the parameter times a polynomial in the input
+length whose degree is independent of the parameter
+\cite[Chs.~1 and 14]{FG}. Each diagram uses at most $2k$ integers of
+at most $L$ bits each. Conversely, $n=\sum_i(p_i+q_i+1)$, so its bit
+length is bounded by a constant times the input length.
+
+\paragraph{Previous bounds.}
+For a fixed number of rows, Christandl, Doran and Walter
+\cite[Cor.~I.4]{CDW} proved polynomial time in $\log n$.
+For at most $\ell$ rows and largest part at most $M$,
+Pak and Panova \cite[Lemma~5.4]{PPcomplex} obtained a bound of
+$(\ell\log M)^{O(\ell^3\log\ell)}$ for $\ell,M\ge2$.
+See also the vector partition formula of Mishna and Trandafir
+\cite[Thm.~1.5]{MT}. Even the hook $(m+1,1^m)$ has $m+1$ rows
+and $m+1$ columns, so transposing the diagram does not bound its
+number of rows.
+
+For Durfee rank bounded by a fixed $k$, Panova
+\cite[Prop.~5.18]{Survey} states a running time of $O(n^{4k^3})$.
+The discussion immediately following that proposition expresses
+doubt that a bound polynomial in $\log n$ extends to this setting.
+Theorem~\ref{thm:main}(i) gives such a bound. In a later paper
+\cite[\S\S7.5--7.6]{Panova}, Panova asks how to compute the hook
+case efficiently. With $n$ in unary, the question is whether, for
+each fixed $k$, a classical algorithm can compute $g(\lambda,\mu,(n-a,1^a))$
+exactly in time polynomial in $n$ for $d(\lambda),d(\mu)\le k$ and
+arbitrary input $0\le a<n$. The survey's bound already covers this
+case. Theorem~\ref{thm:main}(ii) computes all $n$ values together.
+
+\paragraph{Why the rank controls the computation.}
+Expanding the three Schur functions in hooks gives pairs of blocks
+carrying trivial and sign characters. Their triple intersections
+form an array with up to $8k^3$ entries. In each pair the two sizes
+have prescribed sum and the second has a prescribed upper bound.
+This leaves two constraints per diagonal box. The entries restricted
+to zero or one determine the variable part of the sign.
+
+We read the constraints from the least significant bit upwards.
+Partial assignments with the same carries admit exactly the same
+continuations, so we add their signed counts. There are at most $6k$
+carries, each bounded by $8k^2$. Each digit acts by a matrix on this
+table of counts. Multiplying adjacent matrices in a balanced tree
+gives the faster bound in Theorem~\ref{thm:main}(i). For a hook,
+only one right-hand side varies with $a$. All leg lengths congruent
+modulo $2^j$ share the computation of the first $j$ digits.
+
+\paragraph{Size of the output.}
+Even in rank two a single answer can require $\Theta(L)$ bits.
+Thus for fixed $k\ge2$ the faster bound is within a factor of order
+$\log^2(L+1)$ of the cost of writing the answer in the worst case.
+Indeed, put $s=\lfloor n/3\rfloor$ and $\rho=(n-s,s)$ for $n\ge6$.
+Then $g(\rho,\rho,\rho)=\lfloor s/2\rfloor+1$.
+Let $X_j$ be the permutation character on $j$-subsets of an $n$-element
+set. By Pieri's rule \cite[I, (5.16) and \S7]{Macdonald}, $S^\rho$ has
+character $X_s-X_{s-1}$. Averaging a product of three $X_j$'s counts
+orbits of triples of subsets, determined by the eight membership
+counts. Since $3s\le n$, the number outside the union is determined
+and nonnegative. Taking three differences cancels the singleton
+factors $(1-x)^{-1},(1-y)^{-1},(1-z)^{-1}$, leaving
+\[
+ [x^s y^s z^s]\frac{1}{(1-xy)(1-xz)(1-yz)(1-xyz)}.
+\]
+The three pair exponents must be equal, with common value between
+zero and $\lfloor s/2\rfloor$.
+
+\subsection{A matrix formula for the hook polynomial}\label{sec:hookintro}
+For a fixed pair $\lambda,\mu$ of ranks $d,e$ respectively, the list in
+Theorem~\ref{thm:main}(ii) is the coefficient sequence of
+\[
+        G_{\lambda,\mu}(t)=\sum_{a=0}^{n-1}g(\lambda,\mu,\HH a)t^a .
+\]
+There is a direct formula for this polynomial using only matrices.
+We describe it here because it also explains how an intersection
+of blocks contributes to a hook multiplicity.
+
+Let $(p_1,\ldots,p_d\mid q_1,\ldots,q_d)$ be the Frobenius
+coordinates of $\lambda$.
+For $\sigma\in S_d$ and integers $0\le k_i\le q_{\sigma(i)}$, define
+a list $R$ of length $2d$ and its sign
+\begin{equation}\label{eq:list}
+ R_{2i-1}=p_i+q_{\sigma(i)}+1-k_i,\qquad R_{2i}=k_i,\qquad
+ \varepsilon_R=\sgn(\sigma)(-1)^{\sum_i(q_{\sigma(i)}-k_i)}.
+\end{equation}
+The entries sum to $n$ since the diagonal hooks partition the diagram.
+Form $S,\varepsilon_S$ independently from $\mu$ by the same rule.
+Sum over all choices, retaining repetitions. Keep zero entries in place
+since the parity of the index matters.
+
+Let $\mathcal M(R,S)$ consist of the $2d\times 2e$ nonnegative integer
+matrices $M=(m_{ij})$ with row sums $R$ and column sums $S$.
+Number rows and columns from one. Put
+\[
+ h(M)=\#\{(i,j):m_{ij}>0\},\qquad
+ w(M)=\sum_{\substack{i\not\equiv j\pmod 2\\m_{ij}>0}}(m_{ij}-1).
+\]
+Thus $h(M)$ counts occupied cells. To obtain $w(M)$, subtract one
+from each positive entry whose indices have opposite parity and sum
+the resulting differences.
+
+\begin{theorem}\label{thm:algorithm}
+For $\lambda,\mu\vdash n$, $n\ge1$ and $0\le a<n$,
+\begin{equation}\label{eq:finite}
+ g(\lambda,\mu,\HH a)=\sum_{R,S}\varepsilon_R\varepsilon_S
+       \sum_{M\in\mathcal M(R,S)}
+         \binom{h(M)-1}{a-w(M)} .
+\end{equation}
+Here $\binom{h}{k}=0$ if $k<0$ or $k>h$. The sum has at most
+$d!\,e!\,(n+1)^{4de-d-e+1}$ terms, each of absolute value at most
+$2^{4de-1}$.
+\end{theorem}
+
+By the binomial theorem, a matrix $M$ contributes
+$\varepsilon_R\varepsilon_S t^{w(M)}(1+t)^{h(M)-1}$ to
+$G_{\lambda,\mu}(t)$.
+Since $w(M)\le n-h(M)$, the degree is at most $n-1$. Each matrix
+contributes to just $h(M)\le4de$ consecutive coefficients.
+
+\paragraph{Example.}
+For $\lambda=\mu=(2,1)$ we have $p_1=q_1=1$. The two choices in
+\eqref{eq:list} give $(2,1)$ with sign $+1$ and $(3,0)$ with sign $-1$.
+For $R=S=(2,1)$ the possible matrices are
+$\left(\begin{smallmatrix}2&0\\0&1\end{smallmatrix}\right)$ and
+$\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$.
+Both have $w=0$ and their respective values of $h$ are $2$ and $3$.
+Each mixed pair contributes $-(1+t)$, and $R=S=(3,0)$ contributes $1$.
+The hook polynomial is therefore
+\[
+ (1+t)+(1+t)^2-2(1+t)+1=1+t+t^2 .
+\]
+Thus each of the three hooks of size three occurs once.
+
+For $d=e=r$ the exponent $4r^2-2r+1$ in the term count comes
+from enumerating the margins and the free entries of a matrix.
+Theorem~\ref{thm:main} avoids that enumeration. The combinatorial
+rules of Blasiak \cite[Thm.~3.5]{Blasiak} and Liu
+\cite[Thm.~4.2]{Liu} describe the same coefficients using tableaux.
+
+\subsection{Extremal hook multiplicities}\label{sec:extremal}
+As in
+Rosas \cite[p.~165, item~3]{Rosas} and \cite[\S5.3]{PPtables}, we
+reserve \emph{double hook} for rank exactly two, namely
+$(A,B,2^C,1^D)$ with $A\ge B\ge2$ and $C,D\ge0$. The broader
+usage in \cite[\S1.2, after Thm.~1.4]{PP} includes hooks. Our
+maxima include both ranks.
+
+We use $M_r(n,a)$ for the maximum with the hook fixed, and $b$ for
+the shorter of its two lengths. For $r\ge1$ put
+\[
+ M_r(n,a)=
+ \max_{\substack{\lambda,\mu\vdash n\\d(\lambda),\,d(\mu)\le r}}
+      g(\lambda,\mu,\HH a),\qquad b=\min\{a,n-1-a\}.
+\]
+For the transpose $\lambda'$ we have
+$S^{\lambda'}\simeq S^\lambda\otimes\sgn$
+\cite[I, \S7, Ex.~2]{Macdonald}. Two sign twists cancel, so
+$g(\lambda,\mu,\HH a)=g(\lambda,\mu',\HH{n-1-a})$.
+In particular $M_r(n,a)=M_r(n,b)$.
+
+A partition $\xi$ lies in the $(k,\ell)$-hook if $\xi_{k+1}\le\ell$
+\cite[Def.~2.10]{CW}.
+In particular, the $(r,r)$-hook consists of all partitions of rank
+at most $r$. Regev \cite{Regev} proved polynomial bounds for products
+in a fixed hook. For two double hooks and a hook constituent, Pak
+and Panova first gave a bound using contingency tables
+\cite[Prop.~5.9]{PPtables} and subsequently a polynomial bound
+in terms of $n$ \cite[Thm.~1.4 and the following discussion]{PP}.
+We determine the order in $b$, uniformly even when $b$ is much smaller
+than $n$.
+
+\begin{theorem}\label{thm:max}
+For each $r\ge1$ there are constants $c_r,C_r>0$ such that for all
+$n\ge1$ and all $0\le a<n$,
+\[
+   c_r(b+1)^{2r(r-1)}\le M_r(n,a)\le C_r(b+1)^{2r(r-1)}.
+\]
+\end{theorem}
+
+In rank one this agrees with the classical formulas for products of
+hooks \cite{Remmel,Rosas}. For rank two we define
+\begin{equation}\label{eq:Q}
+ Q(j)=\frac{j^4+2j^3-4j^2+19j+3+3(-1)^{j(j+1)/2}}{6}.
+\end{equation}
+On each residue class modulo four, $Q$ agrees with a polynomial.
+Thus $Q$ is a quasipolynomial with quasiperiod four
+\cite[\S4.4]{Stanley}. Its first values are
+$1,3,9,27,67,145$.\par
+
+\begin{theorem}\label{thm:four}
+For all $n$ and $a$ as above, $M_2(n,a)\le Q(b)$. For $b>0$,
+\[
+   M_2(n,a)=Q(b)\quad\Longleftrightarrow\quad
+   n\ge 6\lceil b/2\rceil+4 .
+\]
+If $a>b$, replace $(\mu,\HH a)$ by $(\mu',\HH{n-1-a})$. For $b>0$ a pair
+attains the bound exactly when
+\begin{equation}\label{eq:gaps}
+ \lambda=\mu=(A,B,2^C,1^D),\qquad
+ \min\{A-B,B-2,C,D\}\ge\lceil b/2\rceil.
+\end{equation}
+For $b=0$ equality holds exactly when the resulting two partitions agree.
+\end{theorem}
+
+\begin{cor}[Cost of listing the hooks]\label{cor:output}
+For every fixed $k\ge2$ the worst-case bit complexity of listing the
+$n$ hook multiplicities individually in binary is $\Theta(nL)$.
+\end{cor}
+\begin{proof}
+The upper bound is Theorem~\ref{thm:main}(ii). For $n\ge10$ write
+$n=6m+4+t$ with $0\le t<6$. Take
+\[
+             \lambda=\mu=(2m+2+t,m+2,2^m,1^m).
+\]
+The four gaps in \eqref{eq:gaps} are $m+t,m,m,m$.
+For $m\le a\le2m$ we have $b=a$ and $\lceil b/2\rceil\le m$.
+Theorem~\ref{thm:four} therefore gives $g(\lambda,\mu,\HH a)=Q(a)$
+throughout this interval. As $n$ grows, each of these $\Theta(n)$
+integers is $\Theta(n^4)$ and takes $\Theta(L)$ bits to write.
+\end{proof}
+
+For $m\ge0$ the self-conjugate partition
+\[
+ \lambda_m=(2m+2,m+2,2^m,1^m)\vdash 6m+4
+\]
+has $A-B=B-2=C=D=m$. By Theorem~\ref{thm:four}, its square
+attains $Q(a)$ for every $0\le a\le 2m$. At the next leg the
+multiplicity drops below the bound by a linear function of $m$.
+
+\begin{prop}\label{prop:next}
+For every $m\ge0$,
+\[
+        g(\lambda_m,\lambda_m,\HH{2m+1})=Q(2m+1)-(6m+3).
+\]
+\end{prop}
+
+For example, $\lambda_{10}$ has size $64$. Its square contains
+$(44,1^{20})$ with multiplicity $Q(20)=29\,131$, the largest possible
+among pairs of rank at most two. The multiplicity of $(43,1^{21})$
+in the same square is $Q(21)-63=35\,210$. At the other end of the range,
+$Q(2)=9$ agrees with the corner formula
+$g(\xi,\xi,\HH2)=(c-1)^2$ for a diagram with $c=4$ removable corners
+\cite[Prop.~5.1]{BB}.
+
+\paragraph{Two uses of intersection matrices.}
+For two ordered set partitions, the $(i,j)$ entry of their
+intersection matrix is the size of the intersection of block $i$
+of the first with block $j$ of the second. In \eqref{eq:finite}
+the signs arise from expanding two characters, and cancellation
+makes the formula difficult to use for upper bounds. For the maximum
+we apply the same matrix count to boxes removed from the diagrams.
+When the row and column ends are sufficiently far apart, the resulting
+sum has nonnegative coefficients. The free entries form a flow on a
+bipartite graph. The dimension of the space of flows explains the
+exponent in Theorem~\ref{thm:max}. For double hooks the graph is a
+square, and its symmetries allow us to locate the largest coefficient.
+
+\section{Diagrams and characters}\label{sec:prelim}
+
+We follow Macdonald \cite[I, \S1, pp.~1--5]{Macdonald} for partitions
+and Young diagrams. For $\lambda=(\lambda_1,\ldots,\lambda_\ell)\vdash n$
+write $|\lambda|=n$ and $\ell(\lambda)=\ell$. We append zero parts as
+needed. In the English convention the boxes $(i,j)$ with
+$1\le j\le\lambda_i$ form row $i$, with rows numbered from the top.
+The \emph{conjugate} or transpose $\lambda'$ has parts
+$\lambda'_j=\#\{i:\lambda_i\ge j\}$. For $\alpha_i\le\lambda_i$ for
+all $i$ we write $\alpha\subseteq\lambda$ and call the set difference
+$\lambda/\alpha$ a skew diagram. Macdonald writes $\lambda-\alpha$
+for this diagram.
+
+\subsection{Two descriptions of a diagram}\label{sec:coordinates}
+Recall the Frobenius coordinates of $\lambda$
+\[
+ (p_1,\ldots,p_d\mid q_1,\ldots,q_d),\qquad
+ p_i=\lambda_i-i,\quad q_i=\lambda'_i-i,\quad d=d(\lambda).
+\]
+We use $p_i,q_i$ for Macdonald's $\alpha_i,\beta_i$
+\cite[I, \S1, p.~3 and Ex.~1]{Macdonald}. The hook at
+$(i,i)$ consists of that box, the $p_i$ boxes to its right (the arm)
+and the $q_i$ below it (the leg). These hooks partition
+the diagram, so $\sum_i(p_i+q_i+1)=n$. In particular $(p\mid q)$ denotes $(p+1,1^q)$.
+
+Removing the Durfee square leaves two partitions, say $\rho$ to
+the right and $\tau$ below \cite[proof of Prop.~1.8.6(b)]{Stanley}.
+To measure both extensions from the boundary of the square, we read
+$\rho$ by rows and $\tau$ by columns. Padding $\rho$ and $\tau'$ to
+length $d$ with zeros, we put
+\begin{equation}\label{eq:lengths}
+   u(\lambda)=(\rho\mid\tau')=(\lambda_1-d,\ldots,\lambda_d-d\mid
+               \lambda'_1-d,\ldots,\lambda'_d-d).
+\end{equation}
+Thus $u_i=p_i-(d-i)$ and $u_{d+i}=q_i-(d-i)$ for $1\le i\le d$.
+Within each weakly decreasing list we call the differences of
+successive entries the \emph{gaps}, including the difference of the
+last entry from zero. We write $K(\lambda)$ for the least of these
+$2d$ gaps.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.36cm,y=-.36cm,baseline=0pt]
+\foreach \dx in {0,15}{
+ \begin{scope}[shift={(\dx,0)}]
+ \ifnum\dx=0
+ \fill[ink!18] (0,0) rectangle (6,1) (0,1) rectangle (1,6);
+ \fill[teal!24] (1,1) rectangle (4,2) (1,2) rectangle (2,4);
+ \else
+ \fill[ink!22] (0,0) rectangle (2,2);
+ \fill[teal!20] (2,0) rectangle (6,1) (2,1) rectangle (4,2);
+ \fill[rust!19] (0,2) rectangle (1,6) (1,2) rectangle (2,4);
+ \fi
+ \foreach \i/\len in {0/6,1/4,2/2,3/2,4/1,5/1}
+  \foreach \j in {1,...,\len} \draw[ink,thin] (\j-1,\i) rectangle (\j,\i+1);
+ \ifnum\dx=0
+ \fill[ink] (.5,.5) circle(2pt) (1.5,1.5) circle(2pt);
+ \node at (3,7.1) {$ (5,2\mid5,2)$};
+ \else
+ \draw[ink,very thick] (0,0) rectangle (2,2);
+ \node at (3,7.1) {$ (4,2\mid4,2)$};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The partition $\lambda_2=(6,4,2,2,1,1)$. On the left are
+the two diagonal hooks and their Frobenius coordinates. On the right
+are the Durfee square and the lengths $u(\lambda_2)$. Each of the four
+gaps equals two.}\label{fig:diagram}
+\end{figure}
+
+For a double hook the two lists are $(A-2,B-2)$ and $(C+D,C)$, so
+$K(\lambda)=\min\{A-B,B-2,D,C\}$. A gap measures how many boxes can
+be removed from the end of one row or column before reaching the next one
+or the square itself.
+
+\subsection{Symmetric functions and restriction}\label{sec:symmetric}
+The Frobenius characteristic sends the character of $S^\lambda$ to the
+Schur function $s_\lambda$. It takes induction of the external tensor
+product from $S_u\times S_v$ to $S_{u+v}$ to ordinary multiplication
+of symmetric functions \cite[I, (7.2)--(7.6)]{Macdonald}. The Hall
+inner product $\ip{\cdot}{\cdot}$ makes the Schur functions
+orthonormal \cite[I, (4.5) and (4.8)]{Macdonald}.
+
+We follow Macdonald \cite[I, (5.1)--(5.3)]{Macdonald} for
+Littlewood--Richardson coefficients and skew Schur functions.
+For $\alpha\vdash u$, $\beta\vdash v$ and $\lambda\vdash u+v$ the
+same coefficients occur in the two expansions
+\[
+ s_\alpha s_\beta=\sum_{\lambda\vdash u+v}
+              c^\lambda_{\alpha\beta}s_\lambda,\qquad
+ s_{\lambda/\alpha}=\sum_{\beta\vdash v}
+              c^\lambda_{\alpha\beta}s_\beta .
+\]
+By Frobenius reciprocity \cite[Cor.~3.20]{FH},
+$c^\lambda_{\alpha\beta}$ is also the multiplicity of
+$S^\alpha\boxtimes S^\beta$ in the restriction of $S^\lambda$ to
+$S_u\times S_v$. Here $\boxtimes$ means that each group acts on its
+own tensor factor. The usual involution $\omega(s_\lambda)=s_{\lambda'}$
+takes $s_{\lambda/\alpha}$ to $s_{\lambda'/\alpha'}$
+\cite[I, (3.8) and (5.6)]{Macdonald}, so
+$c^{\lambda'}_{\alpha'\beta'}=c^\lambda_{\alpha\beta}$.
+
+The complete and elementary symmetric functions $h_k=s_{(k)}$ and
+$e_k=s_{(1^k)}$ correspond to the trivial and sign characters
+\cite[I, (3.8)--(3.9) and \S7, Ex.~1]{Macdonald}. We set
+$h_0=e_0=1$ and $h_k=e_k=0$ for $k<0$. By the Pieri rules
+\cite[I, (5.16)--(5.17)]{Macdonald}, multiplication by $h_k$ adds
+$k$ boxes with no two in the same column (a horizontal strip), and
+multiplication by $e_k$ adds $k$ boxes with no two in the same row
+(a vertical strip). Each allowed diagram occurs once.
+
+We will repeatedly use the factorization in \cite[I, (5.7)]{Macdonald}.
+The function $s_{\lambda/\alpha}$ vanishes if
+$\alpha\not\subseteq\lambda$. Otherwise, components sharing neither
+rows nor columns contribute separate factors, since their tableaux
+can be filled independently.
+
+\subsection{Young subgroups and their intersections}\label{sec:mackey}
+For a list $R=(R_1,\ldots,R_s)$ of nonnegative integers summing to $n$,
+let $S_R=\prod_i S_{R_i}$ be the subgroup of $S_n$ preserving the
+blocks of an ordered set partition with these sizes. This is a
+\emph{Young subgroup} \cite[\S1.3]{JK}. We allow empty blocks, with
+$S_0$ trivial. Give each block either the trivial or the sign character
+and induce their external tensor product to $S_n$. If $\nu$ lists
+the sizes of the trivial blocks and $\mu$ those of the sign blocks,
+this \emph{signed Young permutation module} is isomorphic to
+$W_{\nu\mid\mu}$ in Cheng and Wang \cite[(3.12)]{CW}. By \S\ref{sec:symmetric}
+its characteristic is the product of the corresponding $h_{R_i}$
+and $e_{R_i}$.
+
+Consider two such modules with lists $R,S$. Once the first block
+partition is fixed, the relative position of the second is determined,
+up to permutations inside the first blocks, by the matrix
+$M=(m_{ij})$ of intersection sizes. Its row and column sums, called
+its \emph{margins}, are $R,S$. Conversely, each such matrix gives one
+orbit of pairs, with stabilizer $\prod_{ij}S_{m_{ij}}$. This is the
+usual parametrization of the double cosets $S_R\backslash S_n/S_S$
+by matrices \cite[Thm.~1.3.10]{JK}.
+On each cell the two block characters multiply. Thus the tensor
+product is a direct sum, over these matrices, of modules induced from
+the cell stabilizers with those product characters. This is Mackey's
+tensor product theorem \cite[p.~325]{CR}. It also follows by
+grouping the tensor products of the coset basis lines into orbits.
+
+In particular, the inner product of the two characters counts the
+matrices in which
+\begin{equation}\label{eq:cap}
+ m_{ij}\le1 \quad\text{whenever the two block characters differ}.
+\end{equation}
+Indeed, by Frobenius reciprocity each orbit contributes one invariant
+if its stabilizer character is trivial and none otherwise. A sign
+character of $S_m$ is trivial precisely for $m=0,1$.
+After grouping the trivial blocks first and padding with empty blocks,
+these are the matrices $M(m\mid n,r)$ of Du and Rui
+\cite[Prop.~3.2 and Thm.~5.8 at $q=1$]{DR}. In their notation $m,n$
+count blocks of the two kinds and $r$ is the total size.
+
+\section{A signed array formula for three partitions}\label{sec:arraysintro}
+To bound the size of a Kronecker coefficient, Pak and Panova
+\cite[\S4.1, (4.3)--(4.4) and proof of Thm.~1.4]{PP}
+replace a Schur function by a Schur-positive product containing it
+as a summand. To obtain an exact count we expand all three Schur
+functions, retaining the signs in each expansion.
+
+\subsection{Expanding each Specht character}\label{sec:blocks}
+Let $(p_1,\ldots,p_d\mid q_1,\ldots,q_d)$ be the Frobenius coordinates
+of $\lambda$. Both the Giambelli determinant in Frobenius coordinates
+and the alternating expansion of each hook appear in
+\cite[I, \S3, Ex.~9, p.~47]{Macdonald}. In our notation they read
+\begin{equation}\label{eq:giambelli}
+ s_\lambda=\det\!\bigl(s_{(p_i\mid q_j)}\bigr)_{1\le i,j\le d},
+ \qquad
+ s_{(p\mid q)}=\sum_{k=0}^q(-1)^{q-k}h_{p+q+1-k}e_k .
+\end{equation}
+The second identity follows by applying Pieri to each product on the
+right. The intermediate hooks occur twice with opposite signs.
+Campbell \cite[\S\S1.1 and 4]{Campbell} also uses Giambelli to reduce
+Kronecker coefficients to hook cases. Here we intersect the blocks of signed Young
+permutation modules coming from all three diagrams.
+
+In the term indexed by $\sigma\in S_d$, select $e_{k_i}$ from
+the expansion of $s_{(p_i\mid q_{\sigma(i)})}$ in row $i$.
+The accompanying complete symmetric function has degree
+$p_i+q_{\sigma(i)}+1-k_i$. Thus the degrees of the complete and
+elementary symmetric functions are $R_{2i-1}$ and $R_{2i}$,
+respectively, in \eqref{eq:list}.
+The determinant sign and the $d$ hook signs multiply to
+$\varepsilon_R$. Consequently
+\begin{equation}\label{eq:schur}
+   s_\lambda=\sum_R\varepsilon_R\prod_{i=1}^d h_{R_{2i-1}}e_{R_{2i}} .
+\end{equation}
+Let $X_R$ denote the signed Young permutation module in which odd
+blocks carry trivial characters and even blocks carry signs. Explicitly,
+\[
+ X_R=\Ind_{S_R}^{S_n}\bigl(
+ \one_{R_1}\boxtimes\sgn_{R_2}\boxtimes\cdots\boxtimes
+ \one_{R_{2d-1}}\boxtimes\sgn_{R_{2d}}\bigr).
+\]
+Here $\one_m$ and $\sgn_m$ are the trivial and sign characters of
+$S_m$, respectively, and both are trivial for $m=0$.
+Under the Frobenius characteristic, \eqref{eq:schur}
+expresses $S^\lambda$ as $\sum_R\varepsilon_R X_R$ in the character
+ring. We sum over the choices in \eqref{eq:list}, retaining repetitions.
+Use $S,\varepsilon_S$ for the analogous data from $\mu$ of rank $e$.
+
+\subsection{Triple intersections}\label{sec:arrays}
+Let $d,e,f$ be the ranks of $\lambda,\mu,\nu$. Since each permutation
+is conjugate to its inverse, every complex Specht module is self-dual.
+The identity $\Hom_{S_n}(U,V)\simeq(U^*\otimes V)^{S_n}$
+\cite[Exercise~1.2]{FH} gives
+\[
+ g(\lambda,\mu,\nu)=
+ \dim\bigl(S^\lambda\otimes S^\mu\otimes S^\nu\bigr)^{S_n}.
+\]
+Form the three lists $R,S,T$ independently by \eqref{eq:list}.
+For an array $X=(x_{ij\ell})$ of size $2d\times2e\times2f$, prescribe
+the plane sums
+\[
+ R_i=\sum_{j,\ell}x_{ij\ell},\qquad
+ S_j=\sum_{i,\ell}x_{ij\ell},\qquad
+ T_\ell=\sum_{i,j}x_{ij\ell}.
+\]
+These are the one-dimensional margins \cite[p.~8 and \S5.2.1]{Onn}.
+We call a cell a \emph{sign cell} if an odd number of $i,j,\ell$
+are even. Denote the set of sign cells by $\mathcal B$.
+Exactly $4def$ of the $8def$ cells belong to $\mathcal B$.
+
+\begin{prop}[Signed array formula]\label{prop:arrays}
+Let $N(R,S,T)$ be the number of nonnegative integer arrays with the
+specified margins and with $x_v\le1$ for every $v\in\mathcal B$. Then
+\begin{equation}\label{eq:arrays}
+ g(\lambda,\mu,\nu)=
+ \sum_{R,S,T}\varepsilon_R\varepsilon_S\varepsilon_T N(R,S,T).
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Expand all three characters by \eqref{eq:schur}. The basis lines
+of $X_R\otimes X_S\otimes X_T$ are indexed by triples of ordered
+set partitions of the prescribed block sizes. Two triples are in
+the same $S_n$-orbit exactly when their triple intersection sizes
+agree. Thus each array specifies one orbit.
+
+The stabilizer of a representative is $\prod_v S_{x_v}$. On the
+basis line its factor at $v=(i,j,\ell)$ acts by the sign character
+raised to the number of even indices. This is trivial for every
+ordinary cell and is trivial at a sign cell exactly when $x_v\le1$.
+As in Section~\ref{sec:mackey}, Frobenius reciprocity gives one
+invariant for each allowed orbit. Restoring the three expansion
+signs gives \eqref{eq:arrays}.
+\end{proof}
+
+\subsection{Eliminating the lists of margins}\label{sec:paired}
+There may be many choices of the even entries in \eqref{eq:list}.
+We include these choices in the count. Fix only the three
+permutations $\sigma,\tau,\pi$. On the first axis put
+$U_i=p_i+q_{\sigma(i)}+1$ and $V_i=q_{\sigma(i)}$ and require
+\begin{equation}\label{eq:paired}
+ \sum_{j,\ell}(x_{2i-1,j,\ell}+x_{2i,j,\ell})=U_i,
+ \qquad
+ \sum_{j,\ell}x_{2i,j,\ell}+s_i=V_i.
+\end{equation}
+Here $s_i$ is a nonnegative integer slack variable. Use the same
+pair of equations on each of the other axes, with their own
+coordinates and permutations. A solution recovers $k_i$ in
+\eqref{eq:list} as the even plane sum, and the slack is uniquely
+determined. Conversely every array with allowed margins gives
+one such solution.
+
+Write $Az=\mathbf b$ for the full system, including the slacks, and
+let $\mathcal Z_{\sigma,\tau,\pi}$ be its nonnegative integer solutions with
+$x_v\in\{0,1\}$ for $v\in\mathcal B$. Use $\Sigma_q$ for the sum of
+all leg coordinates of the three diagrams.
+\begin{lemma}\label{lem:signs}
+For fixed permutations the joint contribution of the three lists to
+\eqref{eq:arrays}, summed over all choices of their even entries, is
+\begin{equation}\label{eq:signed}
+ \sgn(\sigma)\sgn(\tau)\sgn(\pi)(-1)^{\Sigma_q}
+ \sum_{z\in\mathcal Z_{\sigma,\tau,\pi}}
+                   (-1)^{\sum_{v\in\mathcal B}x_v}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The variable part of the exponent in the product of the three signs
+is, modulo two, the sum of all even plane sums. Each cell occurs
+once for each of its even indices. Thus only sign cells contribute
+to this parity. Slacks carry no sign.
+\end{proof}
+
+\paragraph{Two ways to count for fixed ranks.}
+For comparison with Panova's survey, fix the sign cells as well as
+the permutations. Among the $4def$ other cells, enumerate all except
+$x_{111}$ and
+\[
+ x_{2i-1,1,1}\ (2\le i\le d),\quad
+ x_{1,2j-1,1}\ (2\le j\le e),\quad
+ x_{1,1,2\ell-1}\ (2\le\ell\le f).
+\]
+The paired totals in \eqref{eq:paired} determine the displayed
+entries individually. The total $n$ determines $x_{111}$.
+Thus before testing the remaining constraints and computing the
+slacks we have at most
+\[
+ d!e!f!\,2^{4def}(n+1)^{4def-d-e-f+2}
+\]
+candidates, each requiring $O_{d,e,f}(L)$ bit operations. Here the
+subscripts indicate that the implicit constant may depend on the
+three ranks. For fixed $k\ge\max(d,e,f)$ this recovers the time
+bound in \cite[Prop.~5.18]{Survey}. For $f=1$ the power of $n+1$
+already agrees with the one in Theorem~\ref{thm:algorithm}.
+
+Alternatively, after the sign cells have been fixed, the remaining
+solutions are lattice points in a bounded polytope of fixed dimension.
+Barvinok's theorem \cite[\S1]{Barvinok} gives polynomial time in $L$
+for each of the $d!e!f!\,2^{4def}$ counts when the ranks are fixed.
+To control the dependence on the ranks we must also avoid enumerating
+the sign patterns. In \eqref{eq:signed} each sign cell contributes
+just one binary choice with weights $1$ and $-1$.
+
+\section{Computing with binary carries}\label{sec:carry}
+
+We prove Theorem~\ref{thm:main}. We first compute the signed count in
+\eqref{eq:signed} for a fixed triple of permutations. The same
+calculation can be performed in two orders, one using only additions
+and subtractions of counts and the other using products of integer
+matrices. For the hook list we share the first calculation across
+different right-hand sides.
+
+\subsection{Reading one digit}\label{sec:onebit}
+Representing solutions of linear systems by finite automata goes back
+to work described by Wolper and Boigelot \cite[\S3.1, Fig.~2]{WB}
+and Haase \cite[\S2.2]{Haase}. For counting accepted paths see
+Boigelot and Latour \cite[\S4.2]{BL}. Our calculation is closely
+related to the binary expansion used by Dadush et al.\
+\cite[\S2, Lemma~2.2]{Dadush} to count nonnegative solutions of
+a system with a nonnegative coefficient matrix. Here a subset
+of the variables is binary and contributes a sign. We account
+for all of them in the first digit.
+
+Write $m$ for the number of equations of $Az=\mathbf b$ and $N$ for
+the number of variables including the slacks. By \eqref{eq:paired},
+\[
+ m=2(d+e+f)\le6k,\qquad N=8def+d+e+f\le8k^3+3k.
+\]
+The matrix has entries in $\{0,1\}$ and row sums at most
+$D=8k^2$. Indeed, a paired sum involves at most $8k^2$ entries,
+and the even plane sum together with its slack uses at most $4k^2+1$.
+Every variable in a solution is at most $n$. We thus use exactly $L$
+binary places, padding with zeros.
+
+\paragraph{What the table records.}
+Let $\mathbf b_j$ denote the vector of bits at position $j$ of the
+right-hand side, numbering positions from zero. Write $z^{<j}$
+for an assignment of the lowest $j$ bits of each variable. In a sign
+cell every position except zero must be zero. Start with
+$C_0(0)=1$ and all other entries zero. At depth $j$ let $C_j(c)$
+be the signed count of assignments satisfying
+\begin{equation}\label{eq:inv}
+ A z^{<j}=(\mathbf b\bmod 2^j)+2^j c .
+\end{equation}
+Here remainders are taken coordinatewise. The weight of an assignment
+is $(-1)^{\sum_{v\in\mathcal B}z^{<j}_v}$.
+We count all assignments satisfying \eqref{eq:inv}, including any
+that will fail at a higher digit.
+
+Each coordinate of the carry $c$ lies in $\{0,\ldots,D-1\}$.
+Indeed, a nonnegative integer with the required residue modulo $2^j$
+is at least that residue, and each left-hand side is at most
+$D(2^j-1)$. For a vector $y$ of bits in position $j$ the condition
+at the next depth is
+\begin{equation}\label{eq:step}
+                  c+Ay=\mathbf b_j+2c'.
+\end{equation}
+This follows on substituting $z^{<j+1}=z^{<j}+2^j y$ in
+\eqref{eq:inv}. The earlier assignment enters this test only through
+$c$. In particular signed contributions to the same carry can safely
+be combined, even if they cancel.
+
+\paragraph{Updating the table.}
+Enumerating all possible vectors $y$ in \eqref{eq:step} would cost
+up to $2^N$ trials per state. Instead let $W=C_j$ and consider one
+column $A_v$ of $A$ at a time. Skip the columns for sign cells when
+$j>0$. For each column that is processed, replace the table by
+\begin{equation}\label{eq:column}
+ W_{\rm new}(w)=W(w)+\epsilon_v W(w-A_v),
+ \qquad
+ \epsilon_v=
+ \begin{cases}
+  -1 & v\in\mathcal B,\\
+   1 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Missing entries have value zero. The two terms correspond to $y_v=0$
+and $y_v=1$. In particular the negative weight occurs only at the
+lowest digit of a sign cell. After the last column, set
+\begin{equation}\label{eq:halve}
+                   C_{j+1}(c')=W(2c'+\mathbf b_j).
+\end{equation}
+Equations \eqref{eq:step}--\eqref{eq:halve} prove the invariant by
+induction. Since every entry of $\mathbf b$ is less than $2^L$, the
+desired signed count is $C_L(0)$. Multiply by the constant sign in
+\eqref{eq:signed} and sum over $\sigma,\tau,\pi$.
+
+\paragraph{Example.}
+Consider just the equation $x+y=5$, where $x\ge0$ and $y\in\{0,1\}$
+has weight $(-1)^y$. At the lowest bit the two columns give weights
+$1,0,-1$ at sums $0,1,2$. Only the middle sum has the required
+parity, so $C_1$ vanishes. Indeed the solutions $(5,0)$ and $(4,1)$
+cancel. They have the same higher bits and the same outgoing carry.
+This cancellation takes place before any of the higher digits are read.
+
+\subsection{One coefficient}\label{sec:single}
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+During a digit update each coordinate of $w$ is bounded by
+$(D-1)+D$. Thus even the temporary table has at most
+\[
+                      (2D)^m\le (16k^2)^{6k}
+\]
+entries. Each count is a signed sum over at most $2^{NL}$ partial
+assignments. Including the final sum over the permutation triples,
+\[
+  NL+O(1+\log_2(d!e!f!))=O(k^3L)
+\]
+bits suffice per integer. In particular cancellation does not require
+computations on integers with exponentially many bits.
+
+For each digit there are at most $N$ column updates and one parity
+test per table entry. A lexicographic scan with a shifted copy
+implements \eqref{eq:column} by additions and subtractions, and
+\eqref{eq:halve} by keeping one parity class. The index operations
+cost a factor polynomial in $k$. For each permutation triple we
+arrange the right-hand sides in digit order in $O(\mathrm{poly}(k)L)$
+bit operations. The total bit cost is at most
+\begin{equation}\label{eq:cost}
+ O\bigl(d!e!f!\,(16k^2)^{6k}\,\mathrm{poly}(k)\,L^2\bigr)
+       =\K L^2 .
+\end{equation}
+Here and below we use $d!e!f!\le(k!)^3\le k^{3k}$.
+
+\medskip
+\noindent\emph{Balanced products.}
+Every digit update is linear on the table of signed counts. Regard
+$C_j$ as a column vector indexed by the $D^m$ possible carries.
+Let $M_j$ be the integer matrix taking $C_j$ to $C_{j+1}$.
+Its columns are obtained by applying the update to each unit vector.
+This takes $\K$ bit operations per digit, since the entries of a
+single transition have absolute value at most $2^N$.
+With $\mathbf e_0$ the unit vector at carry zero, we need
+\begin{equation}\label{eq:tree}
+            C_L(0)=\mathbf e_0^{\mathsf T} M_{L-1}\cdots M_0\mathbf e_0 .
+\end{equation}
+Each entry of a product of $t$ consecutive matrices is a signed sum
+over at most $2^{Nt}$ assignments. Given the entering carry, the
+chosen bits determine every intermediate carry by \eqref{eq:step}.
+Hence these entries have $O(Nt+1)$ bits.
+
+Multiply consecutive blocks in a balanced binary tree, padding with
+identity matrices up to the next power of two. At block length $t$
+there are $O(L/t)$ matrix products. The cost of multiplying two
+$s$-bit integers is $O(s\log(s+1))$ by Harvey and van der Hoeven
+\cite{HvH}. Ordinary matrix multiplication at this level therefore
+costs at most
+\[
+ O\bigl((L/t)\,D^{3m}\,Nt\log(Nt+1)\bigr)
+       \le \K L\log(t+1)
+\]
+bit operations. The same estimate covers additions and sequential
+scans of the matrices, with polynomial factors in the matrix order
+absorbed into $\K$. Summing over the dyadic block lengths and all
+permutation triples gives $\K L\log^2(L+1)$.
+\end{proof}
+
+\subsection{An entire list of hooks}\label{sec:hooklist}
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+For $\nu=\HH a$ the last axis has rank one. Its two equations in
+\eqref{eq:paired} have right-hand sides
+\[
+                 (n-1-a)+a+1=n,\qquad a .
+\]
+Only the last coordinate of $\mathbf b$ depends on $a$. Apart from
+the final factor $(-1)^a$ in the constant sign, the whole dependence
+on the hook is thus confined to a single equation.
+
+For each $j$ keep one table for each residue $u$ of $a$ modulo $2^j$.
+By \eqref{eq:inv} all leg lengths in that class have the same table.
+Apply \eqref{eq:column} just once to it. In \eqref{eq:halve} the last
+parity bit can be zero or one. Using the two values gives the tables
+for $u$ and $u+2^j$ modulo $2^{j+1}$. For instance, after two digits
+the table for $u=1$ serves leg lengths $1,5,9,\ldots$.
+At depth $L$ discard indices $a\ge n$, take the entries at carry zero
+and restore the signs, including $(-1)^a$.
+
+There are only $\sum_{j=0}^{L-1}2^j=2^L-1<2n$ tables to update per
+permutation pair. Each update costs $\K L$ bit operations by the
+same bounds as in \eqref{eq:cost}. To keep the lists in increasing
+order on sequential storage, write the two children into separate
+streams in order of $u$, then concatenate the streams for bits zero
+and one. The final sums over the $d!e!$ permutation pairs also fit
+within $\K nL$ bit operations.
+\end{proof}
+
+\paragraph{Computational checks.}
+We compared the digit recurrence and the shared calculation for hooks
+with character inner products computed by the Murnaghan--Nakayama rule
+\cite[Thm.~2.4.7]{JK}. Through size seven they agreed on all $1\,100$
+unordered triples and all $1\,461$ hook values for unordered pairs.
+The balanced products agreed on all $134$ unordered triples through
+size five and on four larger examples. For $\rho=(2s,s)$ we also
+checked the formula in Section~\ref{sec:context} at $s=2^{128}+3$
+by balanced products and at $s=2^{1000}+3$ by the digit recurrence.
+The latter gave $g(\rho,\rho,\rho)=2^{999}+2$. The programs use exact
+integer arithmetic and test the identities independently of the
+asymptotic multiplication bound.
+
+\section{Consequences of the array formula}\label{sec:families}
+\subsection{The rank of a constituent}
+The two input ranks alone limit the rank of any constituent.
+\begin{cor}\label{cor:rank}
+If $g(\lambda,\mu,\nu)>0$, then $d(\nu)\le 2de$. Thus for two double
+hooks an array of size at most $4\times4\times16$ suffices for every
+nonzero coefficient, regardless of the third partition.
+\end{cor}
+
+\begin{proof}
+This is a special case of the Berele--Regev hook theorem
+\cite{BR}, in the form recorded in \cite[Thm.~1.2]{Berele}.
+Here it also follows from the two-list expansion. A constituent must
+appear in at least one of the induced modules indexed by an
+intersection matrix. There are $2de$ trivial cells and $2de$ sign
+cells. By Pieri we may first add the horizontal strips, producing
+at most $2de$ rows. Each of the remaining vertical strips adds at
+most one box to any lower row. Thus $\nu_{2de+1}\le2de$.
+\end{proof}
+
+\subsection{Simultaneous growth of rows and columns}
+Write $\lambda+\alpha$ for componentwise addition and $t\alpha$
+for multiplication of the parts by $t$. The multiset union
+$\lambda\cup\alpha$ retains repeated parts and satisfies
+$(\lambda\cup\alpha)'=\lambda'+\alpha'$ \cite[I, (1.8)]{Macdonald}.
+
+\begin{conj}[Pak and Panova {\cite[\S6.3]{PP}}]\label{conj:pp}
+Let $\lambda,\mu,\nu$ be partitions of the same size, and let
+$\alpha,\beta,\gamma$ and $\zeta,\xi,\eta$ be two further triples of
+partitions, of equal sizes within each triple. Suppose that
+$g(\alpha,\beta,\gamma)\ge1$ and $g(\zeta,\xi,\eta)\ge1$. Then
+\begin{equation}\label{eq:family}
+ B(t)=g\bigl((\lambda+t\alpha)\cup(t\zeta)',\
+             (\mu+t\beta)\cup(t\xi)',\
+             (\nu+t\gamma)\cup(t\eta)'\bigr)
+\end{equation}
+is eventually a quasipolynomial in the nonnegative integer $t$.
+In other words, there are $T\ge0$, $p\ge1$ and polynomials
+$P_0,\ldots,P_{p-1}\in\mathbb Q[t]$ such that $B(t)=P_i(t)$
+whenever $t\ge T$ and $t\equiv i\pmod p$.
+\end{conj}
+
+For example, when $\lambda,\mu,\nu$ are nonempty and all six
+directions are $(1)$, each diagram gains $t$ boxes in its first row
+and $t$ in its first column. Briand, Rattan and Rosas
+\cite[Cor.~5.9]{BRR} prove eventual constancy in this case.
+
+\begin{theorem}\label{thm:pp}
+The function $B(t)$ in \eqref{eq:family} is eventually quasipolynomial
+even if the two positivity assumptions in Conjecture~\ref{conj:pp}
+are omitted.
+\end{theorem}
+
+\begin{proof}
+Use the conventions $d(\varnothing)=0$ and
+$g(\varnothing,\varnothing,\varnothing)=1$. We may assume that
+the common size in \eqref{eq:family} is eventually positive.
+Consider $\rho(t)=(\lambda+t\alpha)\cup(t\zeta)'$ and put
+$h=\max\{\ell(\lambda),\ell(\alpha),\ell(\zeta)\}$.
+Only $\lambda+t\alpha$ in this union can supply a row of length
+greater than $h$, and it has at most $h$ rows. Thus $d(\rho(t))\le h$.
+For $1\le i\le h$ and $t\ge h$,
+\[
+ \rho_i(t)=\max\{\lambda_i+t\alpha_i,\ell(\zeta)\},\qquad
+ \rho'_i(t)=\#\{j:\lambda_j+t\alpha_j\ge i\}+t\zeta_i .
+\]
+Indeed, if $\zeta$ is nonempty then the first $h$ rows of $(t\zeta)'$
+all have length $\ell(\zeta)$. The second formula counts rows of
+length at least $i$. The maximum eventually selects an affine function
+of $t$ and the cardinality eventually stops changing. It follows that
+the Durfee rank stabilizes and every Frobenius coordinate is eventually
+affine in $t$. The same holds for the two other arguments.
+
+Now fix the permutations and the binary values of all sign cells
+in \eqref{eq:signed}. For all sufficiently large $t$ the
+constraints \eqref{eq:paired} on the remaining entries have a fixed
+coefficient matrix and affine right sides. Thus the constraints are
+linear in the entries and $t$ jointly. Each $t$ gives only finitely
+many solutions. By Woods's theorem on Presburger counting functions
+\cite[Defs.~1.6, 1.9 and Thm.~1.10]{Woods}, their number is piecewise
+quasipolynomial.
+On a single parameter ray the finite polyhedral subdivision has
+just one unbounded interval, so the count is eventually
+quasipolynomial. The sign in \eqref{eq:signed} now depends on $t$
+only through the parity of a sum of affine coordinates. Multiplying
+by this periodic sign and taking the finite sum proves the claim.
+\end{proof}
+
+\section{The hook polynomial}\label{sec:finite}
+For a hook in the third position we can use exterior powers of the
+standard representation. This replaces a three-dimensional array by
+the intersection matrix of two ordered set partitions and gives
+a direct interpretation of the binomial coefficient in
+\eqref{eq:finite}.
+
+\subsection{Reading the hook from a matrix}\label{sec:stats}
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+Let $P_n=\C^n$ be the permutation representation and let
+$V_n=\{x\in P_n:\sum x_i=0\}$ be the standard representation.
+We use $P_n=\one\oplus V_n$ and $\bigwedge^a V_n\simeq S^{\HH a}$
+\cite[Prop.~3.12 and Exercise~4.6]{FH}. For brevity put
+$G_a=g(\lambda,\mu,\HH a)$. Taking exterior powers gives
+\begin{equation}\label{eq:wedge}
+ \sum_{j=0}^n t^j\dim\Hom_{S_n}
+   \left(\bigwedge\nolimits^j P_n,S^\lambda\otimes S^\mu\right)
+       =(1+t)\sum_{a=0}^{n-1}G_a t^a.
+\end{equation}
+For $X_R\otimes X_S$ use the decomposition of
+Section~\ref{sec:mackey}. On the stabilizer for $M$, $P_n$ is a
+direct sum of the permutation representations $P_{m_{ij}}$ of
+the occupied cells. Exterior powers of a direct sum multiply as
+graded characters. For $m\ge1$ the multiplicity polynomials of the
+trivial and sign characters in $\bigwedge^\bullet P_m$ are
+$1+t$ and $t^{m-1}(1+t)$, respectively. This follows from the same
+decomposition $P_m=\one\oplus V_m$ and includes $m=1$.
+
+The product character is the sign on cells of opposite index
+parities and is trivial on the others. The two characters agree
+on singletons. Thus every occupied cell contributes $1+t$, with
+an extra factor $t^{m_{ij}-1}$ at each occupied cell of opposite
+index parities. This explains both statistics in Theorem~\ref{thm:algorithm}.
+By Frobenius reciprocity the contribution of $M$ to the left of
+\eqref{eq:wedge}, before the signs of the two lists, is
+$t^{w(M)}(1+t)^{h(M)}$. Dividing by $1+t$ and restoring the signs gives
+\[
+ \sum_{a=0}^{n-1} G_a t^a
+ =\sum_{R,S}\varepsilon_R\varepsilon_S
+   \sum_{M\in\mathcal M(R,S)} t^{w(M)}(1+t)^{h(M)-1}.
+\]
+Taking the coefficient of $t^a$ proves \eqref{eq:finite}.
+
+There are at most $d!(n+1)^d$ choices for $R$ and $e!(n+1)^e$
+for $S$. With the margins fixed, enumerate the upper left
+$(2d-1)\times(2e-1)$ submatrix with entries in $\{0,\ldots,n\}$.
+Complete the last row and column by subtraction and discard negative
+completions. The exponent is $d+e+(2d-1)(2e-1)=4de-d-e+1$.
+Since $1\le h(M)\le4de$, the asserted bound on a summand follows
+from the binomial theorem.
+
+\end{proof}
+
+\subsection{Summing the matrices by rows}\label{sec:rowdp}
+One can also evaluate \eqref{eq:finite} by keeping only the column
+sums of a partial matrix and its degree in $t$. We give the
+recurrence because it uses just the two cell types in the formula
+and provides an independent check on the hook list.
+
+\begin{prop}\label{prop:rowdp}
+Let $h=\min(d,e)$. The polynomial $G_{\lambda,\mu}(t)$ can be
+computed with $O(d!e!\,de\,(n+1)^{2h+1})$ additions and subtractions
+on integers with $O(deL)$ bits.
+\end{prop}
+\begin{proof}
+Assume $e\le d$, interchanging $\lambda$ and $\mu$ if necessary.
+Fix the permutations $\sigma,\tau$ in the two lists, leaving their
+even entries free. Write $(p'_j\mid q'_j)_{j=1}^e$ for the Frobenius
+coordinates of $\mu$. The part of $\varepsilon_R\varepsilon_S$
+independent of the entries is
+\[
+ \sgn(\sigma)\sgn(\tau)(-1)^{\sum_i q_i+\sum_j q'_j}.
+\]
+The remaining sign is $(-1)^{\sum_{i\not\equiv j\pmod 2}m_{ij}}$.
+Indeed, the even rows and even columns count each entry of opposite
+index parities once and all other entries zero or twice.
+
+We compute $(1+t)G_{\lambda,\mu}(t)$, so each occupied cell contributes
+one factor $1+t$. Start with the constant $1$ and use a variable
+$x_j$ to record the running sum in column $j$. For cell $(i,j)$,
+writing $x=x_j$, multiply by
+\[
+ \begin{cases}
+  \displaystyle 1+(1+t)\sum_{m\ge1}x^m=\frac{1+tx}{1-x},
+      & i\equiv j\pmod 2,\\[6pt]
+  \displaystyle 1+(1+t)\sum_{m\ge1}(-x)^m t^{m-1}=\frac{1-x}{1+tx},
+      & i\not\equiv j\pmod 2 .
+ \end{cases}
+\]
+Thus the coefficient of $x_1^{c_1}\cdots x_{2e}^{c_{2e}}t^a$ collects
+the signed contributions of all partial matrices with the same column
+sums and degree in $t$. We may discard terms of total $x$-degree
+greater than $n$ or $t$-degree greater than $n$ at any stage.
+
+Process the row pairs in order, taking row $2i$ before row $2i-1$.
+Put $L_0=0$ and $L_i=\sum_{h=1}^i(p_h+q_{\sigma(h)}+1)$.
+Writing $C=\sum_j c_j$, retain after row $2i$ only terms with
+$L_{i-1}\le C\le L_{i-1}+q_{\sigma(i)}$, and after row $2i-1$ only
+terms with $C=L_i$. These tests impose exactly \eqref{eq:list} since
+the preceding pairs have total $L_{i-1}$. Finally retain only
+\[
+ c_{2j}\le q'_{\tau(j)},\qquad
+ c_{2j-1}+c_{2j}=p'_j+q'_{\tau(j)}+1\qquad(1\le j\le e).
+\]
+Set all $x_j=1$, restore the constant sign and sum over $\sigma,\tau$.
+Division by $1+t$ now gives the desired polynomial.
+
+There are at most $(n+1)^{2e+1}$ coefficients at each stage. If
+$U,V$ denote the series before and after a cell, respectively, then
+\[
+       V=U+txU+xV\qquad\text{or}\qquad V=U-xU-txV .
+\]
+A lexicographic scan of the exponent vectors visits each required
+coefficient of $V$ before it is used. The shifts take at most two
+additions or subtractions per coefficient. Each coefficient is bounded
+in absolute value by $d!e!\,2^{4de}(n+1)^{4de}$, by counting partial
+matrices and their cell factors. Thus $O(deL)$ bits suffice,
+since $\log_2(d!e!)\le (d+e)L\le2deL$. There are $4de$ cells for
+each of $d!e!$ permutation pairs, and the final division takes $n$
+subtractions.
+\end{proof}
+
+\section{Removing boxes and counting flows}\label{sec:flows}
+
+For the rest of the main text fix $\lambda,\mu\vdash n$ and write
+$G_j=g(\lambda,\mu,\HH j)$, with $G_{-1}=0$. In this section $0\le j<n$.
+In the signed sum \eqref{eq:finite} it is difficult to estimate
+the cancellation. We now find a positive formula under a separation
+condition on the two diagrams.
+
+\subsection{Two consecutive hooks}
+Consider the restriction to $S_{n-j}\times S_j$. We start from Blasiak's identity
+\cite[Prop.~3.1, (A) and (C)]{Blasiak}, written below in skew Schur
+functions. We include the proof to explain the transpose in the second
+factor. Pairing consecutive coefficients amounts to multiplying
+their generating polynomial by $1+t$. Dividing by this factor
+recovers the individual multiplicities.
+
+\begin{lemma}\label{lem:restriction}
+For $0\le j<n$,
+\begin{align}
+ G_j+G_{j-1}
+ &=\sum_{\substack{\alpha\subseteq\lambda\cap\mu\\|\alpha|=n-j}}
+       \ip{s_{\lambda/\alpha}}{s_{\mu'/\alpha'}} \label{eq:rest}\\
+ &=\sum_{\alpha\vdash n-j}\sum_{\beta\vdash j}
+       c^\lambda_{\alpha\beta}\,c^\mu_{\alpha\beta'} . \notag
+\end{align}
+\end{lemma}
+\begin{proof}
+The wedges of $j$ distinct coordinate vectors in $P_n$ are indexed,
+up to sign, by $j$-subsets. The stabilizer of such a subset acts on
+the corresponding line by the sign on $S_j$. Hence
+\[
+ \bigwedge\nolimits^j P_n\simeq
+ \Ind_{S_{n-j}\times S_j}^{S_n}(\one\boxtimes\sgn).
+\]
+Taking the character inner product with $S^\lambda\otimes S^\mu$
+gives $G_j+G_{j-1}$ by \eqref{eq:wedge}. In the two restrictions,
+the trivial character on $S_{n-j}$ pairs equal indices $\alpha$, and
+the sign character on $S_j$ pairs $\beta$ with $\beta'$. This gives
+the second sum. The identity
+$c^\mu_{\alpha\beta'}=c^{\mu'}_{\alpha'\beta}$ gives the first.
+\end{proof}
+
+\subsection{The generating function}\label{sec:product}
+Suppose that both diagrams have rank $r$, and let
+$\Delta=u(\lambda)-u(\mu)\in\Z^{2r}$, using \eqref{eq:lengths}.
+Call $1,\ldots,r$ row indices and $r+1,\ldots,2r$ column indices.
+Write $i\sim k$ if both are of the same kind. For indeterminates
+$x_1,\ldots,x_{2r}$ put $x^\Delta=\prod_i x_i^{\Delta_i}$ and define
+\begin{equation}\label{eq:product}
+ \Phi_r(t,x)=(1+t)^{2r-1}
+ \prod_{\substack{i\sim k\\ i\ne k}}\left(1+t\,\frac{x_i}{x_k}\right)
+ \prod_{i\not\sim k}\left(1-t\,\frac{x_i}{x_k}\right)^{-1}.
+\end{equation}
+Both products are over ordered pairs. Expand in nonnegative powers
+of $t$, with Laurent polynomials in $x$ as coefficients. The notation
+$[t^jx^\Delta]$ extracts the coefficient of the indicated monomial.
+
+\begin{prop}\label{prop:weights}
+If $K(\lambda),K(\mu)\ge a$, then for every $0\le j\le a$,
+\begin{equation}\label{eq:weights}
+        G_j=[t^jx^\Delta]\,\Phi_r(t,x).
+\end{equation}
+When $\lambda=\mu$ it suffices that $2K(\lambda)\ge a$.
+\end{prop}
+\begin{proof}[Proof for separated diagrams]
+First suppose that all gaps are at least $a$. Removing $j\le a$
+boxes to leave a diagram $\alpha$ cannot reach the square. Reaching
+its bottom right box alone would require removing that box and the
+entire extension of its row. The removals are therefore terminal
+segments of the $r$ rows to the right and the $r$ columns below.
+Every list of $2r$ nonnegative lengths summing to $j$ is allowed,
+since no length exceeds the corresponding gap. No two of the
+segments share a row or column. Thus the skew Schur function is a
+product of $h$'s for row segments and $e$'s for column segments
+\cite[I, (5.7) and \S5, Ex.~1]{Macdonald}.
+
+Write $l$ and $l'$ for the lengths removed from $\lambda$ and $\mu$.
+The two remaining diagrams coincide exactly when
+$u(\lambda)-l=u(\mu)-l'$, or $l-l'=\Delta$.
+In \eqref{eq:rest} the second skew diagram is transposed, interchanging
+$h$ and $e$. Applying \eqref{eq:cap} gives a matrix $M$ with margins
+$l,l'$ in which $m_{ik}\le1$ for $i\sim k$ and the other entries are
+unrestricted. An entry $m_{ik}$ contributes $(t x_i/x_k)^{m_{ik}}$.
+Its exponent of $t$ counts removed boxes, while the exponent of
+$x_i$ in the whole product is row sum minus column sum at $i$.
+
+Each diagonal entry contributes $1+t$. Consequently the resulting
+series for $G_j+G_{j-1}$, through degree $a$, is the coefficient
+of $x^\Delta$ in $(1+t)\Phi_r$. Dividing by $1+t$ proves
+\eqref{eq:weights} in this range.
+\end{proof}
+
+\begin{lemma}\label{lem:half}
+Suppose $j\ge1$. If
+$\ip{s_{\lambda/\alpha}}{s_{\lambda'/\alpha'}}>0$, then every row
+and column of the removed diagram has at most $\lceil j/2\rceil$
+boxes, where $j=|\lambda/\alpha|$.
+The same bound holds for every margin of a matrix counted by
+$[t^jx^0](1+t)\Phi_r$.
+\end{lemma}
+
+\begin{proof}
+There must exist $\beta\vdash j$ with
+$c^\lambda_{\alpha\beta}c^\lambda_{\alpha\beta'}>0$.
+Since $s_\beta$ occurs in $\prod_{i=1}^{\beta_1} e_{\beta'_i}$
+by adding its columns, Pieri implies that $\lambda/\alpha$ can
+be built from $\beta_1$ vertical strips. Using $\beta'$ instead
+gives $\ell(\beta)$ such strips. Each row has length at most the
+smaller of these two numbers, and transposition gives the same
+bound for each column. The first row and first column of $\beta$
+contain $\beta_1+\ell(\beta)-1\le j$ boxes between them, so the
+smaller number is at most $\lceil j/2\rceil$.
+
+For a matrix contributing to $x^0$ the $i$th row and column have
+a common sum $l_i$. Counting their union gives
+$2l_i-m_{ii}\le j$, and $m_{ii}\le1$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:weights}]
+Take $\mu=\lambda$ and $j\le2K(\lambda)$. For $j=0$ both sides are
+one. Otherwise Lemma~\ref{lem:half} bounds each removed row and
+column by $K(\lambda)$. Thus the square is intact and all segments
+are disjoint in rows and columns. Conversely every matrix which
+contributes has margins at most $K(\lambda)$, so it gives a valid
+removal. This proves equality before division by $1+t$ through the
+required degree and hence also afterwards.
+\end{proof}
+
+\section{The order of the maximum}\label{sec:order}
+
+\subsection{Separating the ends}
+We use Manivel's semigroup inequality
+\cite[proof of Thm.~1]{Manivel}, also recorded in
+\cite[Remark~5]{PPsem}. If $g(\alpha,\beta,\gamma)>0$, then
+\begin{equation}\label{eq:semi}
+ g(\lambda+\alpha,\mu+\beta,\nu+\gamma)\ge g(\lambda,\mu,\nu).
+\end{equation}
+In particular $g(\eta,\eta,(|\eta|))=1$ for any partition $\eta$.
+Adding $\eta$ to both diagrams can therefore only increase the
+multiplicity if we also extend the first row of the hook by $|\eta|$.
+Conjugating both diagrams before and after the addition gives the
+corresponding operation on columns.
+
+\begin{lemma}\label{lem:enlarge}
+For fixed $a,r$ one can simultaneously enlarge any two partitions
+of Durfee rank at most $r$ to partitions of rank $r$ with all gaps
+at least $a$, without decreasing $G_a$. The enlargement is injective
+on individual partitions.
+\end{lemma}
+
+\begin{proof}
+Put $L=a+r$ and add $\eta=(rL,(r-1)L,\ldots,L)$ to both diagrams.
+Each now contains an $r\times r$ square and has $(r+1)$st row
+of length at most $r$. The top $r$ rows have successive differences
+at least $L$ and extend at least $a$ boxes past the square.
+Next conjugate both diagrams, add the same $\eta$ and conjugate
+back. This extends only the first $r$ columns below the square,
+leaving the top $r$ rows unchanged. Both operations lengthen only
+the arm of the hook. Each addition and each conjugation is injective.
+\end{proof}
+
+\subsection{Counting the free entries}
+\begin{proof}[Proof of Theorem~\ref{thm:max}]
+By the sign symmetry we may assume $a=b$. For the upper bound apply
+Lemma~\ref{lem:enlarge} and Proposition~\ref{prop:weights}.
+Fix a choice of terms from the numerator of \eqref{eq:product}.
+There are only a bounded number of choices for fixed $r$.
+The $2r^2$ remaining variables are nonnegative flows in both
+directions along the edges of the complete bipartite graph $K_{r,r}$.
+Prescribing the exponent of $x$ fixes the excess (outflow minus
+inflow) at each vertex. These equations have rank $2r-1$. Indeed,
+in any linear dependence the coefficients at the two ends of each
+edge must agree. Connectivity forces them all to be equal, and the
+sum of all excesses is zero. Prescribing the degree in $t$ gives one
+more independent equation. Indeed, adding one unit in each direction
+along an edge leaves all excesses unchanged and increases the total
+by two.
+
+It follows that there are
+\[
+              D=2r^2-(2r-1)-1=2r(r-1)
+\]
+free entries. Choose a set of pivot columns in the constraint matrix.
+After the other $D$ entries have been chosen in $\{0,\ldots,b\}$,
+the pivot entries are uniquely determined, if a solution exists.
+This gives the upper bound.
+
+For the lower bound first work at a leg $s$ and a convenient size.
+Take the self-conjugate partition with square of side $r$ and both
+lists in \eqref{eq:lengths} equal to $(rs,(r-1)s,\ldots,s)$.
+Its size is $n_0=r^2+r(r+1)s$. Its square has $\Delta=0$.
+Choose degree $\epsilon=s\bmod 2$ from $(1+t)^{2r-1}$ and no
+other numerator terms. Give each directed edge
+$\lfloor s/(2r^2)\rfloor$ units. The unallocated part of $s-\epsilon$
+is nonnegative and even. Split it equally between the two directions
+of one edge. This flow has zero excess at every vertex.
+
+The simultaneous kernel of the excess and total equations has a
+basis of $D$ integral vectors $w_i$ over $\mathbb Q$, by clearing
+denominators. Add $\sum_i z_iw_i$ to our flow, with integer
+$0\le z_i\le\delta_r s$, where
+$\delta_r\sum_i\|w_i\|_\infty\le1/(4r^2)$ and $\delta_r>0$.
+For all sufficiently large $s$ every entry stays nonnegative, and
+independence gives at least a constant times $s^D$ distinct flows.
+
+Finally let $s=\lfloor b/(2r(r+1))\rfloor$ for large $b$.
+Then $s\le b$ and
+\[
+        n_0-s\le r^2+b/2\le b+1\le n-b .
+\]
+To increase the leg from $s$ to $b$, transpose the first partition
+and the hook, lengthen all three first rows by $b-s$ using
+\eqref{eq:semi}, and transpose the same two arguments back.
+Next lengthen all three first rows by $n-b-(n_0-s)$. The resulting
+hook is $(n-b,1^b)$ and both indexing partitions still have rank
+$r$, since extending a first row or column preserves the rank.
+This transfers the lower bound to the required $n,b$.
+For the bounded remaining values of $b$, the pair $((n),\HH b)$
+has multiplicity one, so a smaller positive $c_r$ suffices.
+\end{proof}
+
+\section{The largest weight for double hooks}\label{sec:exact}
+
+We now prove the upper bound in Theorem~\ref{thm:four}. The issue
+is to maximize $[t^jx^\Delta]\Phi_2$ over $\Delta$. A symmetry of the
+series reduces infinitely many candidates to two, and summing flows on
+a square distinguishes them.
+
+\subsection{A character of three copies of the special linear group}
+Every exponent $\Delta=(\delta_1,\delta_2,\delta_3,\delta_4)$ in
+$\Phi_2$ has sum zero. We choose the following weight coordinates
+for our series
+\begin{equation}\label{eq:coord}
+     (\delta_1-\delta_2,\ \delta_3-\delta_4,\ \delta_1+\delta_2).
+\end{equation}
+These three integers have the same parity. They determine $\Delta$,
+since $\delta_3+\delta_4=-(\delta_1+\delta_2)$.
+
+Let $U,V,W$ be the standard two-dimensional modules for the three
+factors of $\SL_2(\C)^3$. A weight $(p,q,s)$ means that the three
+diagonal matrices with entries $(z_i,z_i^{-1})$ act together by
+$z_1^p z_2^q z_3^s$. For a weight $\tau=(p,q,s)$ denote this
+monomial by $z^\tau$. A symmetric generator can be used any number
+of times, giving the geometric series $(1-tz^\tau)^{-1}$. An exterior
+generator can occur at most once, giving $1+tz^\tau$. These are the
+one-variable factors for complete and elementary symmetric functions
+\cite[I, (2.2) and (2.5)]{Macdonald}. In our coordinates
+the eight unrestricted entries of \eqref{eq:product} have weights
+$(\pm1,\pm1,\pm1)$ with all signs independent. The other weights
+are $(\pm2,0,0)$, $(0,\pm2,0)$, and three copies of zero.
+Consequently $\Phi_2$ is the graded character of
+\begin{equation}\label{eq:module}
+ \Sym^\bullet(U\otimes V\otimes W)\ \otimes\
+ \bigwedge\nolimits^\bullet
+   \bigl(\Sym^2U\oplus\Sym^2V\oplus\C\bigr)
+\end{equation}
+with total degree as the grading.
+
+In an irreducible $\SL_2$-module $\Sym^k\C^2$ the weights are
+$-k,-k+2,\ldots,k$, each once \cite[\S11.1, (11.8)]{FH}.
+By complete reducibility \cite[Thm.~9.19]{FH}, we can decompose
+each homogeneous component of \eqref{eq:module} for the first factor.
+The two commuting factors act on the multiplicity spaces. Repeating
+the decomposition gives a direct sum of external products of three
+irreducibles. Every summand containing
+a given even weight triple contains $(0,0,0)$, and every summand
+containing an odd triple contains $(1,1,1)$. Thus it suffices to
+compare these two weights.
+
+In fact every nonzero even triple has strictly smaller multiplicity
+than zero in each degree. Choose a nonzero coordinate, and call its
+factor $U$ for the moment, permuting the names in the symmetric
+algebra only. In
+\[
+  \bigwedge\nolimits^2 U\otimes\bigwedge\nolimits^2 V\otimes\Sym^2 W
+       \ \subseteq\ \Sym^2(U\otimes V\otimes W)
+\]
+there is a nonzero vector $z$ of weight zero fixed by $\SL(U)$.
+The inclusion holds because the two alternating signs cancel.
+In degree $j$, use $z^{\lfloor j/2\rfloor}$ and, for odd $j$,
+multiply by the exterior generator of the trivial summand $\C$.
+This vector is nonzero since the symmetric algebra is a polynomial
+ring. It supplies a zero weight in the $\SL(U)$-fixed subspace,
+where the chosen nonzero coordinate cannot occur. Complete reducibility
+gives the strict inequality.
+
+\subsection{The two flow series}\label{sec:series}
+Let $F_h(t)$ be the multiplicity series for $(h,h,h)$, $h=0,1$.
+Under \eqref{eq:coord} the original excess vector is $(h,0,0,-h)$.
+Arrange the four vertices clockwise as $R_1,C_2,R_2,C_1$, starting
+at the upper left. Each side carries two unrestricted entries, one
+in each direction. Each geometric diagonal carries two binary entries.
+Orient the sides clockwise and the diagonals downwards. Let $q$ be
+the signed difference on the left side and $u,v$ the differences
+on $R_1R_2,C_2C_1$, respectively.
+The four binary loops in the matrix give $(1+t)^4$ before division
+by $1+t$, leaving the factor $(1+t)^3$ in \eqref{eq:product}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,thick,ink]
+\coordinate (A) at (0,2.2); \coordinate (B) at (3.5,2.2);
+\coordinate (C) at (3.5,0); \coordinate (D) at (0,0);
+\draw[->] (A) -- node[above] {$q+h-u$} (B);
+\draw[->] (B) -- node[right] {$q-u-v$} (C);
+\draw[->] (C) -- node[below] {$q-v$} (D);
+\draw[->] (D) -- node[left] {$q$} (A);
+\draw[->,teal] (A) -- node[below left,pos=.33] {$u$} (C);
+\draw[->,teal] (B) -- node[below right,pos=.33] {$v$} (D);
+\foreach \P in {A,B,C,D}\fill (\P) circle (2pt);
+\node[above left] at (A) {$R_1\ (+h)$};
+\node[above right] at (B) {$C_2\ (-h)$};
+\node[below right] at (C) {$R_2$};
+\node[below left] at (D) {$C_1$};
+\end{tikzpicture}
+\caption{Arrows specify positive directions for differences of opposite
+entries. The two unmarked excesses are zero. The geometric diagonals
+join distinct indices, whereas matrix diagonal entries would be loops.}
+\label{fig:flow}
+\end{figure}
+
+A pair of binary entries with difference $i$
+has generating polynomial $c_i$, where
+\[
+            c_{-1}=c_1=t,\qquad c_0=1+t^2 .
+\]
+With $q,u,v$ fixed, the excess equations force the three remaining
+differences shown in Figure~\ref{fig:flow}. For instance,
+at $R_1$ the outgoing differences must sum to $q+h$.
+A pair of unrestricted entries with difference $i$ has series
+$t^{|i|}/(1-t^2)$, since both entries can be increased together.
+Therefore
+\begin{align}
+ F_h(t)&=\frac{(1+t)^3}{(1-t^2)^4}
+   \sum_{u,v=-1}^{1}c_uc_v\sum_{q\in\Z}t^{k(q)},\label{eq:F}\\
+ k(q)&=|q+h-u|+|q-u-v|+|q-v|+|q|.\notag
+\end{align}
+
+\phantomsection\label{def:Ph}Here are details of the finite calculation. Let $L$ and $R$ be the
+minimum and maximum of $u-h,u+v,v,0$. Outside $[L,R]$ the exponent
+increases by four at each step away from the interval. Thus
+\[
+ P_h(u,v):=(1-t^4)\sum_{q\in\Z} t^{k(q)}
+   =(1-t^4)\sum_{q=L}^R t^{k(q)}+t^4(t^{k(L)}+t^{k(R)}).
+\]
+For example, $h=u=v=0$ gives $k(q)=4|q|$ and $P_0(0,0)=1+t^4$.
+
+\Needspace{10\baselineskip}
+\noindent With rows and columns in the order $-1,0,1$ the two matrices are
+\[
+ P_0=\begin{pmatrix} A&B&A\\ B&C&B\\ A&B&A\end{pmatrix},
+ \qquad
+ P_1=\begin{pmatrix} D&D&E\\ F&F&D\\ F&F&D\end{pmatrix},
+\]
+where
+\[
+ \begin{array}{lll}
+ A=t^2+2t^4-t^6,& B=2t^2,& C=1+t^4,\\
+ D=2t^3+t^5-t^7,& E=t^3+2t^5-t^9,& F=t+t^3.
+ \end{array}
+\]
+Substituting $c=(t,1+t^2,t)^{\mathsf T}$ in \eqref{eq:F} gives
+$F_h=(1+t)^3 c^{\mathsf T} P_h c/((1-t^2)^4(1-t^4))$. Simplifying,
+\begin{align*}
+ F_0(t)&=\frac4{(1-t)^5}-\frac8{(1-t)^4}+\frac3{(1-t)^3}
+       +\frac5{(1-t)^2}-\frac7{2(1-t)}+\frac{1-t}{2(1+t^2)},\\
+ F_1(t)&=\frac{t(1+t)(1-t+3t^2-t^3+t^4-t^5)}{(1-t)^5}.
+\end{align*}
+The first five terms of $F_0$ give a polynomial in $j$ on extracting
+$[t^j]$, using $[t^j](1-t)^{-k}=\binom{j+k-1}{k-1}$.
+The last term contributes the repeating sequence
+$\tfrac12,-\tfrac12,-\tfrac12,\tfrac12$. Together these give
+$[t^j]F_0=Q(j)$ in \eqref{eq:Q}. For $F_0-F_1$ the coefficients
+in degrees $0,1,2$ are $1,2,4$. For $j\ge3$ they are
+\[
+       \frac{6j^2-22j+31+(-1)^{j(j+1)/2}}{2}>0.
+\]
+We have proved the following strict form of the weight bound.
+
+\begin{prop}\label{prop:strict}
+For $j\ge0$ one has $[t^jx^0]\Phi_2=Q(j)$, and
+$[t^jx^\Delta]\Phi_2<Q(j)$ for every nonzero $\Delta$.
+\end{prop}
+
+After reducing to $a=b$, Lemma~\ref{lem:enlarge} and
+Proposition~\ref{prop:strict} bound the hook multiplicity for any pair
+of rank at most two by $Q(b)$. Moreover, equality forces the two enlarged diagrams to
+have the same lists \eqref{eq:lengths}, hence to coincide. By
+injectivity the original pair agrees after the sign symmetry.
+Conversely Proposition~\ref{prop:weights} already proves the useful
+identity
+\begin{equation}\label{eq:four}
+ g(\lambda,\lambda,\HH a)=Q(a)
+ \quad\text{for}\quad
+ 0\le a\le 2\min\{A-B,B-2,C,D\},\qquad
+ \lambda=(A,B,2^C,1^D).
+\end{equation}
+
+\section{Equality and the first leg beyond the range}\label{sec:equality}
+
+To prove necessity in \eqref{eq:gaps} we compare two counts
+\emph{before} division by $1+t$. For a square $S^\lambda\otimes
+S^\lambda$ write
+\[
+ D_j=[t^jx^0](1+t)\Phi_2-(G_j+G_{j-1}),\qquad
+ E_j=Q(j)-G_j.
+\]
+Then $D_j=E_j+E_{j-1}$, with $E_{-1}=0$. To detect a strict
+deficit at an even leg it will matter how the first two nonzero
+$D_j$ compare.
+
+\subsection{One small gap}
+Fix $m\ge0$ and consider a double hook for which one gap equals
+$m$ and the other three are at least $2m+2$. After transposing if
+needed, the small gap is either $B-2$ or $A-B$.
+We claim that
+\begin{equation}\label{eq:loss}
+\begin{array}{c|cc}
+ \text{small gap}&D_{2m+1}&\text{lower bound for }D_{2m+2}\\ \hline
+ B-2=m & 2m+1 & 2m+3\\
+ A-B=m & m+1  & m+2
+\end{array}
+\end{equation}
+
+For either degree $j=2m+1,2m+2$, Lemma~\ref{lem:half} limits each
+relevant length to $m+1$. The square stays intact since removing $(2,2)$
+would remove $C+1\ge2m+3$ boxes from its column. Write $(l_1,l_2,l_3,l_4)$ for the common row and column
+margins of a balanced matrix, in the order $R_1,R_2,C_1,C_2$.
+The unrestricted comparison treats the skew function as
+\[
+                  P=h_{l_1}h_{l_2}e_{l_3}e_{l_4}.
+\]
+Recall the involution $\omega(s_\beta)=s_{\beta'}$
+from \S\ref{sec:symmetric}.
+For each fixed margin vector the matrix count is $\ip{P}{\omega P}$
+by \eqref{eq:cap}. The corresponding term of \eqref{eq:rest} is
+$\ip{s_{\lambda/\alpha}}{\omega s_{\lambda/\alpha}}$ for a valid
+removal, and zero if there is no such $\alpha$.
+For $B-2=m$ the removal is invalid exactly when $l_2=m+1$.
+For $A-B=m$ it is invalid exactly when $l_1=m+1$ and $l_2=0$,
+because the first remaining row would be shorter than the second.
+
+There is one other possible difference between the two counts.
+If $A-B=m$, $l_1=m+1$ and $l_2=k\ge1$, the two row segments
+overlap in one column. By skew Jacobi--Trudi
+\cite[I, (5.4)]{Macdonald} their factor becomes
+$\det\bigl(\begin{smallmatrix}h_{m+1}&h_{m+1+k}\\ 1&h_k\end{smallmatrix}\bigr)
+=h_{m+1}h_k-h_{m+1+k}$. Thus the actual skew
+function is $P-Z$, with $Z=h_{m+1+k}e_{l_3}e_{l_4}$.
+Since $P-Z$ and $Z$ have nonnegative Schur coefficients, replacing $P$ by $P-Z$
+can only decrease $\ip{P}{\omega P}$. Moreover,
+$\ip{Z}{\omega P}=0$ when $j=2m+1$. Indeed, by Pieri a common
+constituent would have first row at least $m+1+k$ and first column
+at least $m+1$, requiring at least $2m+1+k$ boxes.
+This also forces
+$\ip{Z}{\omega Z}=0$, since $P-Z$ has nonnegative Schur coefficients.
+Thus at the odd degree the overlap costs nothing. At the even degree
+counting invalid margins alone gives a lower bound for the deficit.
+
+Suppose $l_i=m+1$ at degree $2m+1$. The union of row $i$ and
+column $i$ has sum $2m+2-m_{ii}$, so $m_{ii}=1$ and every other
+entry outside this union vanishes. Balance now says that
+$m_{ik}=m_{ki}$ for $k\ne i$. There are two unrestricted pairs
+and one binary pair joining $i$ to the other index of its kind.
+The three values sum to $m$. For $i=2$ this gives $(m+1)+m=2m+1$
+possibilities, according as the binary value is zero or one.
+For $i=1$ invalidity requires $l_2=0$, forcing the binary value
+to be zero and leaving $m+1$ possibilities. At degree $2m+2$ take
+just the matrices of this form with $m_{ii}=0$ and the three values
+summing to $m+1$. The counts become $2m+3$ and $m+2$, respectively.
+This proves \eqref{eq:loss}.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:four}]
+Assume $a=b>0$. We have seen that equality requires $\lambda=\mu$.
+Put $m=\lceil b/2\rceil-1$, so $b=2m+1$ or $2m+2$. For a diagram
+as in \eqref{eq:loss}, \eqref{eq:four} gives $E_{2m}=0$. Hence
+\[
+ E_{2m+1}=D_{2m+1}>0,\qquad
+ E_{2m+2}=D_{2m+2}-D_{2m+1}>0.
+\]
+
+If any gap of the original double hook is at most $m$, we can
+enlarge it to $m$ and make each other gap at least $2m+2$.
+Indeed, adding $(x+y,y)$ for $x,y\ge0$ increases $A-B$ by $x$
+and $B-2$ by $y$. The conjugate operation independently increases
+$D$ and $C$. If the original diagram is a hook, first use
+$y=m+2-\lambda_2$ and $x$ sufficiently large to create a double
+hook with $B-2=m$. Then enlarge the two column gaps.
+All operations are applied to both factors as in \eqref{eq:semi}
+and preserve the leg. Since the enlarged pair falls strictly short
+of $Q(b)$, the original pair does too.
+
+It remains to determine the size required by \eqref{eq:gaps}.
+For $s=\lceil b/2\rceil$ the least possible size is
+\[
+  n=4+(A-B)+2(B-2)+2C+D\ \ge\ 4+6s .
+\]
+The partition $\lambda_s$ attains this minimum. Lengthening its
+first row by $n-4-6s$ preserves all four lower bounds whenever
+$n\ge4+6s$. Conjugate one factor and the hook back if $a>b$.
+Finally the case $b=0$ is the multiplicity of the trivial character
+in a product of two self-dual irreducibles.
+\end{proof}
+
+\subsection{The first leg beyond equality}
+\begin{proof}[Proof of Proposition~\ref{prop:next}]
+For $\lambda_m=(2m+2,m+2,2^m,1^m)$ all four gaps equal $m$. At degree $2m+1$ at most one margin
+can equal $m+1$. For removals preserving the square, the four
+invalidity conditions are therefore disjoint. The odd-degree
+calculation in \eqref{eq:loss} and its transpose give a loss of
+$2(2m+1)+2(m+1)=6m+4$. The same overlap argument applies to the
+columns by conjugation. There is exactly one additional removal
+meeting the square. Removing $(2,2)$ forces all boxes to its right
+and below it, using up the entire $2m+1$ boxes. This skew diagram
+is a translate of the self-conjugate hook $(m+1,1^m)$ and contributes
+one to \eqref{eq:rest}. Thus $D_{2m+1}=6m+3$. Since $E_{2m}=0$,
+this is also $E_{2m+1}$.
+\end{proof}
+
+\Needspace{10\baselineskip}
+\paragraph{Numerical example.}
+For $m=10$ one can check the last calculation directly from
+\eqref{eq:rest}. The table gives the number of subdiagrams
+$\alpha\subseteq\lambda_{10}$ of size $64-j$, including those
+whose inner product vanishes, and the sum of the inner products.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$j$ & Number of $\alpha$ & $G_j+G_{j-1}$ & $G_j$ & $Q(j)-G_j$\\
+\midrule
+20 & $1\,081$ & $52\,958$ & $29\,131$ & 0\\
+21 & $1\,131$ & $64\,341$ & $35\,210$ & 63\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $G_{21}=64\,341-29\,131=35\,210$. The proof of
+Proposition~\ref{prop:next} gives the difference $63=6\cdot10+3$
+without enumerating subdiagrams.
+
+\appendix
+\section{Dimension ratios for Littlewood--Richardson coefficients}
+\label{app:lr}
+
+Write $f^\rho=\dim S^\rho$. This is the number of standard Young
+tableaux of shape $\rho$ \cite[I, (7.6)(ii) and \S7, Ex.~6]{Macdonald}. For $|\lambda|=N=|\mu|+|\nu|$,
+restriction to $S_{|\mu|}\times S_{|\nu|}$ gives
+\[
+ c^\lambda_{\mu\nu}\le
+ \mathcal R(\lambda,\mu,\nu):=\frac{f^\lambda}{f^\mu f^\nu}.
+\]
+Our $\mathcal R$ abbreviates the dimension ratio in
+\cite[Conj.~4.6]{Panova}. Larocca and Havl\'{\i}\v{c}ek
+\cite[preprint, Hypothesis~1]{LH} ask for a randomized polynomial-time algorithm
+under the promise that this ratio is polynomially bounded.
+Panova's formulation asks for a classical algorithm with running time
+$O(\mathcal R(\lambda,\mu,\nu)\operatorname{poly}(N))$.
+Here we address the question immediately following that conjecture.
+We construct two families with polynomially growing ratio and growing
+$\ell(\lambda)$. For the dimension estimates motivating this question
+see \cite[Examples~3.7--3.8]{Panova}.
+
+In the tableau form of the Littlewood--Richardson rule
+\cite[I, \S9, (9.2)]{Macdonald}, $c^\lambda_{\mu\nu}$
+counts fillings of $\lambda/\mu$ with $\nu_i$ copies of $i$, weakly increasing along
+rows and strictly increasing down columns. In the word read right to
+left along each row, starting at the top, each prefix must contain
+at least as many $i$'s as $(i+1)$'s for every $i$. This is the
+\emph{ballot condition}, called the lattice permutation condition
+in \cite[I, \S9]{Macdonald}. We use the hook-length formula
+\cite[(4.12)]{FH}, originally proved by Frame, Robinson and Thrall
+\cite[Thm.~1, (2.4)]{FRT},
+\[
+ f^\rho=\frac{|\rho|!}{\prod_{(i,j)\in\rho}
+             (\rho_i-j+\rho'_j-i+1)}.
+\]
+Each factor in the denominator counts the box itself and the boxes
+strictly to its right or strictly below it in its row or column.
+
+\subsection{Prescribing the coefficient}\label{app:padding}
+For $\rho\vdash u$ and $T>u$ we define the enlargement
+\[
+ E_T(\rho)=(T+1,\rho_1+1,\ldots,\rho_{\ell(\rho)}+1,
+                              1^{T-1-\ell(\rho)}).
+\]
+This shifts $\rho$ down and to the right by one box and adjoins
+an outer hook of size $2T$. The result has $T$ rows and $2T+u$ boxes. For example,
+$E_5((2,1))=(6,3,2,1,1)$.
+
+\Needspace{11\baselineskip}
+\begin{prop}\label{prop:padding}
+Let $\alpha\vdash v$, $\beta\vdash w$, $\gamma\vdash m=v+w\ge1$.
+Set $T=(m+2)^{m^2}$ and
+\[
+ \mu=E_T(\alpha),\quad \nu=E_T(\beta),\quad
+ \lambda=E_{2T}(\gamma),\quad N=4T+m .
+\]
+Then $c^\lambda_{\mu\nu}=c^\gamma_{\alpha\beta}$,
+$\ell(\lambda)=2T$, and, uniformly as $m\to\infty$,
+\[
+             \mathcal R(\lambda,\mu,\nu)=N^{1/2+o(1)}.
+\]
+All three dimensions are exponential in $N$.
+\end{prop}
+
+\begin{proof}
+When $\lambda_1=\mu_1+\nu_1$, deleting the first row of each
+partition preserves $c^\lambda_{\mu\nu}$. For a positive coefficient
+this is the case $r=1$, $i=j=k=1$ of \cite[Thm.~1.7]{CJM}. We give
+the bijection also for vanishing coefficients. The first skew row
+has length $\nu_1$.
+It must consist of ones by the ballot condition, using all of them.
+Deleting that row from each partition and lowering the remaining
+letters by one gives a bijection of tableaux. In the reverse direction
+there are enough initial ones since $\nu_1\ge\nu_2$. By conjugation
+one may likewise delete the first columns when their lengths add.
+For the three enlarged diagrams the first columns have lengths
+$2T,T,T$. After their deletion the first rows have lengths $2T,T,T$.
+Deleting these in turn leaves exactly $\gamma,\alpha,\beta$.
+
+The bare outer hook $(T+1,1^{T-1})$ has dimension
+$\binom{2T-1}{T}$. The hooks of boxes inside the translated copy of
+$\rho$ have their original lengths. In the outer hook the affected
+lengths were at least $T-u$, and the total of their increases is $2u$.
+Taking logarithms of the changed factors gives, for $T>2u$,
+\begin{equation}\label{eq:pad}
+ f^{E_T(\rho)}
+  =\binom{2T+u}{u}\binom{2T-1}{T} f^\rho
+      \exp\!\bigl(O(u/T)\bigr).
+\end{equation}
+Here the binomial factor $\binom{2T+u}{u}$ comes from the factorials
+in the hook-length formula.
+
+Since $m^2/T\to0$, the three factors of this last type have quotient
+$(1+o(1))2^m/\binom{m}{v}$. Stirling's formula for the other
+binomial coefficients gives
+\[
+ \frac{\binom{4T-1}{2T}}{\binom{2T-1}{T}^{\,2}}
+      \sim\sqrt{2\pi T},\qquad
+ \mathcal R(\lambda,\mu,\nu)
+   =(1+o(1))\sqrt{2\pi T}\,
+        \frac{2^m}{\binom{m}{v}}\frac{f^\gamma}{f^\alpha f^\beta}.
+\]
+The regular representation of $S_u$ contains each $S^\eta$ with
+multiplicity $f^\eta$ \cite[Cor.~2.18 and (2.19)]{FH}. Hence
+$\sum_{\eta\vdash u}(f^\eta)^2=u!$, so $1\le f^\rho\le\sqrt{u!}$
+for $\rho\vdash u$. Thus the logarithm
+of the factor multiplying $\sqrt{2\pi T}$ is $O(m\log(m+2))$,
+which is $o(\log T)$. This proves the ratio estimate. In
+\eqref{eq:pad} the central binomial coefficient has logarithm of
+order $T$, and the remaining logarithms are $o(T)$.
+\end{proof}
+
+The construction preserves any prescribed coefficient, but its new
+size grows faster than any polynomial in $m$. The next family gives
+both a growing coefficient and an explicit polynomial order for
+the ratio with a much smaller change of scale.
+
+\Needspace{16\baselineskip}
+\subsection{A cubic dimension ratio}
+\begin{prop}\label{prop:cubic}
+For $s\ge1$ put $T=s^2$ and
+\[
+ \alpha=(T+2s,T+s,T,1^T),\qquad
+ \gamma=(2T+3s,2T+2s,2T+s,1^{2T}).
+\]
+Then $N=|\gamma|=8s^2+6s$, $\ell(\gamma)=2T+3$, and
+\[
+       c^\gamma_{\alpha\alpha}=s+1,\qquad
+       \mathcal R(\gamma,\alpha,\alpha)=\Theta(N^3).
+\]
+\end{prop}
+
+\begin{proof}
+Each of the top three skew rows has length $T+s$. By the ballot
+condition the $i$th row can contain no letter greater than $i$.
+These three rows therefore exhaust the ones, twos and threes,
+whose total number is $3(T+s)$. Consecutive rows among the three
+overlap in $T$ columns. The first row is all ones, so the second
+contains at least $T$ twos. If it has $T+j$ twos, the rows in
+left-to-right order must be
+\[
+ \begin{array}{rl}
+  \text{row 1}&1^{T+s}\\
+  \text{row 2}&1^{s-j}\,2^{T+j}\\
+  \text{row 3}&1^j\,2^{s-j}\,3^T
+ \end{array}
+ \qquad (0\le j\le s).
+\]
+\par\Needspace{12\baselineskip}
+Each choice is column-strict on both overlaps. In the reading word
+the initial $T+s$ ones cover the first $T+j$ twos, which in turn
+cover the $T$ threes. By the time the remaining twos are read there
+are $T+2s-j\ge T+s$ ones. The $T$ remaining boxes form a single
+column filled successively by $4,\ldots,T+3$. Thus all $s+1$
+choices work. Figure~\ref{fig:tableaux} illustrates the choice of $j$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.40cm,y=-.40cm,every node/.style={font=\small}]
+ \foreach \k in {0,1,2}{
+  \begin{scope}[shift={({13*\k},0)}]
+   \foreach \row/\offset in {0/4,1/2,2/0}{
+    \foreach \col in {0,...,5}{
+     \pgfmathtruncatemacro{\lettervalue}{\row==0 ? 1 :
+      (\row==1 ? (\col<2-\k ? 1 : 2) : (\col<\k ? 1 : (\col<2 ? 2 : 3)))}
+     \ifcase\lettervalue\or\def\shadecell{ink!9}\or
+       \def\shadecell{teal!19}\or\def\shadecell{rust!17}\fi
+     \draw[ink,thin,fill=\shadecell] (\offset+\col,\row)
+       rectangle ++(1,1) node[midway,text=black] {$\lettervalue$};
+    }
+   }
+   \node at (5,4) {$j=\k$};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{The three fillings for $s=2$ and $T=4$. Only the top three
+skew rows are shown. The second row has $4+j$ twos, and the third
+row begins with $j$ ones. The lower column is identical in all three
+tableaux.}\label{fig:tableaux}
+\end{figure}
+
+For either partition $\rho=(x,y,z,1^l)$ of size $v$ the hook-length
+formula simplifies to
+\[
+ f^\rho=\frac{v!}{x!\,y!\,z!\,l!}\,
+ \frac{z(x-y+1)(x-z+2)(y-z+1)}
+      {(x+1)(x+l+2)(y+l+1)(z+l)} .
+\]
+All four lengths are $v/4+O(\sqrt v)$, so Stirling's formula gives
+$\Theta(4^v v^{-3/2})$ for the multinomial factor. Each of the three
+differences in the numerator is of order $\sqrt v$. The second
+factor is therefore $\Theta(v^{-3/2})$. Using $v=N$ and $v=N/2$
+in $f^\rho=\Theta(4^v v^{-3})$ gives the claimed ratio.
+\end{proof}
+
+\Needspace{23\baselineskip}
+\section*{Index of notation}
+\pdfbookmark[1]{Index of notation}{symbols}
+Page numbers link to the definitions.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{@{}p{.225\linewidth}p{.655\linewidth}r@{}}
+\toprule
+Symbol & Meaning & Page\\
+\midrule
+$g(\lambda,\mu,\nu)$ & Kronecker coefficient & \pageref{sec:intro}\\
+$\HH a,\ d(\lambda)$ & Hook of leg length $a$ and Durfee rank & \pageref{sec:intro}\\
+$p_i,q_i$ & Arm and leg lengths at the $i$th diagonal box & \pageref{sec:intro}\\
+$k,L$ & Rank bound and bit length of $n$ & \pageref{thm:main}\\
+$G_{\lambda,\mu}(t)$ & Polynomial of all hook multiplicities & \pageref{sec:hookintro}\\
+$R,\varepsilon_R$ & Ordered list of block sizes and its sign & \pageref{eq:list}\\
+$\mathcal M(R,S)$ & Nonnegative integer matrices with margins $R,S$ & \pageref{eq:finite}\\
+$h(M),w(M)$ & Number of occupied cells and least degree contributed by $M$ & \pageref{eq:finite}\\
+$b,\ M_r(n,a)$ & Shorter of the arm and leg, and maximum at rank at most $r$ & \pageref{sec:extremal}\\
+$Q(j)$ & Quartic upper bound for double hooks & \pageref{eq:Q}\\
+$\lambda_m$ & Self-conjugate double hook with four equal gaps & \pageref{prop:next}\\
+$u(\lambda),K(\lambda)$ & Extensions of the Durfee square and minimum gap & \pageref{eq:lengths}\\
+$X_R$ & Signed Young permutation module for the list $R$ & \pageref{eq:schur}\\
+$N(R,S,T),\mathcal B$ & Count of arrays with given margins, and set of sign cells & \pageref{prop:arrays}\\
+$U_i,V_i$ & Prescribed total for a pair of planes and cap on its even plane & \pageref{eq:paired}\\
+$Az=\mathbf b$ & System for fixed permutations, including the slacks & \pageref{eq:paired}\\
+$C_j(c)$ & Signed count at carry $c$ after $j$ binary digits & \pageref{eq:inv}\\
+$M_j$ & Matrix for the transition at digit $j$ & \pageref{eq:tree}\\
+$B(t)$ & Kronecker coefficient under simultaneous growth & \pageref{eq:family}\\
+$G_j$ & Multiplicity of $\HH j$ for a fixed pair of partitions & \pageref{eq:wedge}\\
+$\Delta,\Phi_r$ & Excess vector and flow generating function & \pageref{eq:product}\\
+$F_h$ & Multiplicity series for the weight $(h,h,h)$ & \pageref{sec:series}\\
+$P_h$ & Numerator matrix for the flow series & \pageref{def:Ph}\\
+$D_j,E_j$ & Deficits before and after division by $1+t$ & \pageref{sec:equality}\\
+$\mathcal R(\lambda,\mu,\nu)$ & Ratio of dimensions for a Littlewood--Richardson coefficient & \pageref{app:lr}\\
+$E_T(\rho)$ & Partition obtained by adjoining an outer hook of size $2T$ & \pageref{app:padding}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\printbibliography
+\end{document}
