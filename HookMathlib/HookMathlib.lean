@@ -4,6 +4,7 @@ import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
 import HookMathlib.Correctness
 import HookMathlib.ExpansionJT
+import HookMathlib.FlowLower
 import HookMathlib.Frobenius
 import HookMathlib.Growth
 import HookMathlib.GrowthKronecker
@@ -23,6 +24,9 @@ import HookMathlib.RestrictionDefs
 import HookMathlib.RestrictionFlows
 import HookMathlib.RowDP
 import HookMathlib.S3
+import HookMathlib.Semigroup
+import HookMathlib.Square
+import HookMathlib.Staircase
 import HookMathlib.Standard
 import HookMathlib.Stored
 import HookMathlib.Transpose
