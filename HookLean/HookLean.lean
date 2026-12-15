@@ -22,6 +22,7 @@ import HookLean.Products
 import HookLean.ProofAudit
 import HookLean.RankFactor
 import HookLean.SampleBound
+import HookLean.SparseInput
 import HookLean.StateBound
 import HookLean.Sweep
 import HookLean.TreeWork

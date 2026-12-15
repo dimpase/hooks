@@ -4,3 +4,7 @@ defaultTargets = ["HookLean"]
 
 [[lean_lib]]
 name = "HookLean"
+
+[[lean_exe]]
+name = "carry"
+root = "CarryMain"
