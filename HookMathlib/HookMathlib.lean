@@ -11,6 +11,7 @@ import HookMathlib.Equality
 import HookMathlib.ExpansionJT
 import HookMathlib.FlowLower
 import HookMathlib.FlowSeries
+import HookMathlib.FlowSeriesRational
 import HookMathlib.Frobenius
 import HookMathlib.Growth
 import HookMathlib.GrowthKronecker
