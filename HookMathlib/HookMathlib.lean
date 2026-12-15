@@ -3,6 +3,7 @@ import HookMathlib.Algorithm
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
 import HookMathlib.Correctness
+import HookMathlib.Equality
 import HookMathlib.ExpansionJT
 import HookMathlib.FlowLower
 import HookMathlib.Frobenius
