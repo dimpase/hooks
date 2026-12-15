@@ -243,7 +243,21 @@ open HookLean
 #check Sparse.parsed_hooks
 #check Sparse.single_eq_jacobi_trudi
 #check Sparse.large_examples
+#check Sparse.Lanes.unpack_pack
+#check Sparse.Lanes.guard_eq
+#check Sparse.Lanes.columns_agree
+#check Sparse.Lanes.digits_zero
+#check Sparse.Lanes.legs_eq
+#check Sparse.Lanes.leaf_agrees
+#check Sparse.Lanes.single_eq_vector
+#check Sparse.Lanes.hooks_eq_vector
+#check Sparse.Calculator.parse_input
+#check Sparse.Calculator.decimal_one
+#check Sparse.Calculator.decimal_hooks
+#print Sparse.Calculator.Answer
+#check Sparse.Calculator.command_iff
 
+#print axioms Sparse.Calculator.command_iff
 #print axioms Young.planPositions_spec
 #print axioms Young.sumPlans_permutations
 #print axioms Young.signed_orbit_term

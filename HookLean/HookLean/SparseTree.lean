@@ -1,4 +1,5 @@
 import HookLean.SparseBlock
+import HookLean.LaneLeaf
 
 /-!
 # Sparse balanced product of consecutive digit matrices
@@ -13,12 +14,11 @@ open Carry Std
 
 variable {m : Nat}
 
-def leaf (A : List (Column m)) (b : Vec m) (j : Nat) (x : Key m) : States m :=
-  extract b j (columns (residual b j) (active A j) (unit x))
-
 def product (A : List (Column m)) (b : Vec m) (j t : Nat) (xs : List (Key m)) : Matrix m :=
   if _h : t ≤ 1 then
-    if t = 0 then build xs unit else build xs (leaf A b j)
+    if t = 0 then build xs unit else
+      let p := Lanes.batch A b j xs
+      build xs (Lanes.leaf p)
   else
     let s := t/2
     let M := product A b j s xs
@@ -35,12 +35,8 @@ theorem product_represents (A : List (Column m)) (b : Vec m) (j t : Nat)
   · next h =>
     rcases (show t = 0 ∨ t = 1 by omega) with rfl|rfl
     · exact ⟨_,build_get hx unit,fun _ _ => rfl⟩
-    · refine ⟨_,build_get hx (leaf A b j),?_⟩
-      intro w hw
-      rw [leaf, extract_value]
-      exact columns_agree (active A j)
-        (show Agrees (residual b j) (unit x) (basis x) from fun _ _ => rfl) _
-          (pick_inside hw)
+    · refine ⟨_,build_get hx (Lanes.leaf (Lanes.batch A b j xs)),?_⟩
+      exact Lanes.leaf_agrees A b j hx
   · next h =>
     have hl := product_represents A b j (t/2) xs hx
     have hr := fun y hy => product_represents A b (j+t/2) (t-t/2)

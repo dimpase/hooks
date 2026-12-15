@@ -224,7 +224,7 @@ theorem rowSum_active_le (A : List (Column m)) (j : Nat) (i : Fin m) :
     rw [List.filter_cons]
     split <;> simp only [List.map_cons, List.sum_cons] <;> omega
 
-private theorem scan_support (W : Table m) (i : Fin m) (D : Nat)
+theorem scan_support (W : Table m) (i : Fin m) (D : Nat)
     (hw : ∀ w, W w ≠ 0 → w i < D) (vs : List (Column m)) :
     ∀ w, scan 1 vs W w ≠ 0 → w i < D + rowSum vs i := by
   induction vs with

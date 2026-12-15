@@ -6,6 +6,7 @@ import HookMathlib.ArrayRecovery
 import HookMathlib.BinaryAlgorithm
 import HookMathlib.BinaryOptimal
 import HookMathlib.BoxAlgorithm
+import HookMathlib.Calculator
 import HookMathlib.CharacterRow
 import HookMathlib.ClassSize
 import HookMathlib.CornerFormula

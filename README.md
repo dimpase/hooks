@@ -77,12 +77,31 @@ order of hook leg length.
   two strictly decreasing lists of nonnegative arms and legs of the same
   length, separated by `/`. The coordinates exclude the diagonal boxes.
   The command line reads decimal text.
-* The [sparse proofs](HookMathlib/HookMathlib/SparseCorrectness.lean) and
-  [parser and balanced-product results](HookMathlib/HookMathlib/SparseChecks.lean)
-  cover the mathematical values of all three methods, including the
-  removal of zero counts and pruning by the remaining target. The complexity
-  estimates below apply to the dense algorithms. No runtime or hash-table
-  performance guarantee is made for the CLI.
+* [`Sparse.Calculator.command_iff`](HookMathlib/HookMathlib/Calculator.lean)
+  characterises every successful command and the exact line printed
+  before the newline. Theorems `decimal_one` and `decimal_hooks` cover
+  every positive-size partition, with either notation chosen independently
+  for each argument. [`CarryMain.lean`](HookLean/CarryMain.lean) prints
+  the result of this [pure function](HookLean/HookLean/Calculator.lean)
+  or the usage message.
+
+The calculator [packs row sums into one natural number](HookLean/HookLean/LaneWord.lean).
+Each field has a [guard bit](HookLean/HookLean/LaneMask.lean) to test for
+overflow before adding a column. The [row bounds](HookLean/HookLean/LaneClip.lean)
+keep the fields short even for very large targets. As soon as a row can
+no longer change, the [column scan](HookLean/HookLean/LaneClose.lean)
+discards states with the wrong parity. The [shared hook scan](HookLean/HookLean/LaneHooks.lean)
+leaves the variable leg row open until the two children are selected.
+The [balanced method](HookLean/HookLean/LaneLeaf.lean) prepares the
+instructions once per digit matrix and restores the vector keys for
+matrix multiplication.
+
+The [sparse proofs](HookMathlib/HookMathlib/SparseCorrectness.lean) and
+[balanced-product results](HookMathlib/HookMathlib/SparseChecks.lean)
+identify the answers with complex Specht multiplicities. They include
+removal of zero counts and pruning by the remaining target. The complexity
+estimates below apply to the dense algorithms. No runtime or hash-table
+performance guarantee is made for the CLI.
 
 ## How the main proof fits together
 
@@ -382,4 +401,13 @@ inner products for 1,100 unordered triples and 1,461 hook values through
 size seven. It also checks balanced products, malformed inputs and the
 large two-row examples with $s=2^{128}+3$ and $s=2^{1000}+3$. Use
 `--through 8` to check 3,124 triples and 3,485 hook values through size eight.
-These tests are independent of Lean's proof checking.
+For all 8,084 unordered triples in **both** single-coefficient modes and
+7,670 hook values through size nine, run the longer test below. Adjust
+the number of parallel calculator processes with `--jobs`.
+
+```sh
+python3 check_sparse.py --through 9 --tree-through 9 --jobs 5
+```
+
+These tests compare the exact output lines with values computed
+independently of Lean's proof checking.

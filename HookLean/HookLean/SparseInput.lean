@@ -24,12 +24,15 @@ def fromRows (a : List Nat) : Axis :=
   ((List.range a.length).filter (fun i => i < a.getD i 0)).map fun i =>
     (a.getD i 0 - (i+1), (a.filter (fun w => i < w)).length - (i+1))
 
-private def readNumbers (s : String) := (s.splitOn ",").mapM String.toNat?
+def fields (s : String) (sep : Char) : List String :=
+  (s.split sep).toList.map String.Slice.copy
+
+def readNumbers (s : String) := (fields s ',').mapM String.toNat?
 
 /-- Use `3,2,1` for the rows, or `2,0/2,0` for the same shape
 in Frobenius notation. -/
 def parse (s : String) : Option Axis := do
-  match s.splitOn "/" with
+  match fields s '/' with
   | [rows] =>
     let a ← readNumbers rows
     guard (validRows a)

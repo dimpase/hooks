@@ -6,6 +6,7 @@ import HookLean.BinaryInterface
 import HookLean.BinaryLimits
 import HookLean.BitStream
 import HookLean.BoxCost
+import HookLean.Calculator
 import HookLean.Carry
 import HookLean.CarryExample
 import HookLean.ClassBound
@@ -21,6 +22,7 @@ import HookLean.ForwardRoute
 import HookLean.Grid
 import HookLean.Input
 import HookLean.JacobiTrudi
+import HookLean.LaneHooks
 import HookLean.MachineMultiply
 import HookLean.Orders
 import HookLean.Output
