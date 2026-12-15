@@ -34,6 +34,7 @@ import HookMathlib.Partition
 import HookMathlib.Power
 import HookMathlib.QuasiBasic
 import HookMathlib.Rank
+import HookMathlib.RepresentationSums
 import HookMathlib.Restriction
 import HookMathlib.RestrictionDefs
 import HookMathlib.RestrictionFlows
@@ -49,4 +50,5 @@ import HookMathlib.Standard
 import HookMathlib.Stored
 import HookMathlib.Transpose
 import HookMathlib.TwoRow
+import HookMathlib.YoungDoubleCosets
 import HookMathlib.YoungInductionExpansion

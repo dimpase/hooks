@@ -17,6 +17,18 @@ open HookLean
 #print Young.rank
 #check Young.specht_product_sum
 
+-- Young subgroups, intersection matrices and restriction
+#check Young.stableFrobenius_inductionProduct
+#check Young.lr_eq_finrank
+#check Young.restricted_equiv
+#check Young.matrix_orbit_iff
+#check Young.youngDoubleCosets
+#check Young.intersectionIso
+#check Young.signedYoung_tensor
+#check Young.signedYoung_hom
+#check Young.signedYoung_triple_tensor
+#check Young.signedYoung_multiplicity
+
 -- Signed characters and arrays, Proposition 3.1 and Lemma 3.2
 #check Young.ch_young
 #check Young.specht_expansion

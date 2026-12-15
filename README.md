@@ -120,6 +120,17 @@ coordinates come from their Young diagrams.
    includes the empty partition. [Stored integer tables](HookMathlib/HookMathlib/Stored.lean)
    and [binary words](HookMathlib/HookMathlib/BinaryAnswers.lean) refine these computations.
 
+The representation statements in §§2.2–2.3 also have module-level proofs.
+[`Young.youngDoubleCosets` and `intersectionIso`](HookMathlib/HookMathlib/YoungDoubleCosets.lean)
+identify the double cosets with intersection matrices and the stabilizer
+with the product of symmetric groups on the cells. [`Young.signedYoung_tensor`
+and `signedYoung_triple_tensor`](HookMathlib/HookMathlib/YoungTensor.lean)
+decompose the tensor products as direct sums over matrices or arrays.
+[`Young.signedYoung_hom`, `signedYoung_multiplicity` and `lr_eq_finrank`](HookMathlib/HookMathlib/RepresentationSums.lean)
+give the corresponding Hom dimensions and the Littlewood–Richardson
+multiplicity. `Young.restricted_equiv` gives the two-block restriction of
+a complex Specht module.
+
 ## Theorem 1.1 and costs
 
 [`Young.binary_algorithm`](HookMathlib/HookMathlib/BinaryAlgorithm.lean)
@@ -242,5 +253,5 @@ The sparse test compares the compiled calculator with independent character
 inner products for 1,100 unordered triples and 1,461 hook values through
 size seven. It also checks balanced products, malformed inputs and the
 large two-row examples with $s=2^{128}+3$ and $s=2^{1000}+3$. Use
-`--through 8` to extend the small direct and hook tests by one degree.
+`--through 8` to check 3,124 triples and 3,485 hook values through size eight.
 These tests are independent of Lean's proof checking.

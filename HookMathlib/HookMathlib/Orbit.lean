@@ -34,7 +34,7 @@ def profile (f : Fin n → I) (i : I) : Fin (n+1) :=
     ((Fintype.card_subtype_le (fun x => f x = i)).trans_eq (Fintype.card_fin _))⟩
 
 omit [Fintype J] in
-private theorem profile_comp (f : Fin n → I) (h : I → J) (j : J) :
+theorem profile_comp (f : Fin n → I) (h : I → J) (j : J) :
     Fintype.card (Fiber (fun x => h (f x)) j) =
       ∑ i, if h i = j then (profile f i).val else 0 := by
   rw [Fintype.card_subtype, Finset.card_eq_sum_ones, Finset.sum_filter,
@@ -123,7 +123,7 @@ theorem youngChar_refine (s : I → Bool) (t : J → Bool) (u : K → Bool)
     exact weight_joint x.2.val s t u g
 
 omit [DecidableEq I] [DecidableEq J] [DecidableEq K] in
-private theorem total_of_margins (r : I → ℕ) (v : J → ℕ) (w : K → ℕ)
+theorem total_of_margins (r : I → ℕ) (v : J → ℕ) (w : K → ℕ)
     (hr : ∑ i, r i = n) (x : I × J × K → Fin (n+1)) (hx : HasMargins r v w x) :
     ∑ p, (x p).val = n := by
   simp only [Fintype.sum_prod_type, hx.1, hr]
